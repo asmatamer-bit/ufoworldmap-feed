@@ -2,7 +2,6 @@ import json
 import os
 import re
 import urllib.request
-import urllib.parse
 from datetime import datetime, timezone
 
 ARCHIVE_FILE = "sightings.json"
@@ -11,7 +10,7 @@ UAP_AMERICA_URL = "https://uapamericatv.com/data/downloads/sightings.json"
 GDELT_GEO_URL = "https://api.gdeltproject.org/api/v2/geo/geo?query=(UFO%20OR%20UAP%20OR%20%22unidentified%20flying%20object%22%20OR%20%22mysterious%20lights%22)&mode=PointData&format=GeoJSON&timespan=7d&maxpoints=60"
 
 HEADERS = {
-    "User-Agent": "UFOWorldMapBot/3.0 (+https://ufoworldmap.com)"
+    "User-Agent": "UFOWorldMapBot/3.1 (+https://ufoworldmap.com)"
 }
 
 def load_json(path, default):
@@ -32,6 +31,13 @@ def fetch_url(url, timeout=25):
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="ignore")
 
+def format_display_date(dt_str):
+    try:
+        dt = datetime.strptime(dt_str[:10], "%Y-%m-%d")
+        return dt.strftime("%b %-d, %Y") if os.name != "nt" else dt.strftime("%b %d, %Y").replace(" 0", " ")
+    except Exception:
+        return dt_str
+
 def detect_category(text):
     t = text.lower()
     if any(w in t for w in ["triangle", "triangular", "chevron", "v-shape"]):
@@ -46,6 +52,15 @@ def detect_category(text):
         return "Light / Orb"
     return "UAP / Sighting"
 
+def normalize_item(item):
+    dt_str = str(item.get("date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))[:10]
+    uid = str(item.get("id") or f"item-{abs(hash(str(item)))}")
+    item["date"] = dt_str
+    item["date_precision"] = item.get("date_precision") or "day"
+    item["date_display"] = item.get("date_display") or format_display_date(dt_str)
+    item["sort_key"] = f"{dt_str}|day|{uid}"
+    return item
+
 def pull_gdelt_sightings():
     items = []
     try:
@@ -53,7 +68,7 @@ def pull_gdelt_sightings():
         data = json.loads(raw)
         today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-        for idx, feat in enumerate(data.get("features", [])):
+        for feat in data.get("features", []):
             geom = feat.get("geometry") or {}
             coords = geom.get("coordinates") or []
             props = feat.get("properties") or {}
@@ -68,7 +83,6 @@ def pull_gdelt_sightings():
             place_name = (props.get("name") or "Global Observation Zone").strip()
             html_blob = props.get("html") or ""
 
-            # GDELT HTML icinden ilk haber basligini ve linkini cikar
             m_link = re.search(r'href="([^"]+)"[^>]*>([^<]+)<', html_blob)
             if m_link:
                 src_url = m_link.group(1).strip()
@@ -80,7 +94,7 @@ def pull_gdelt_sightings():
             country = place_name.split(",")[-1].strip() if "," in place_name else place_name
             uid = f"gdelt-{abs(hash(place_name + str(lat) + str(lon)))}"
 
-            items.append({
+            items.append(normalize_item({
                 "id": uid,
                 "date": today_str,
                 "place": place_name,
@@ -90,11 +104,11 @@ def pull_gdelt_sightings():
                 "lon": lon,
                 "category": detect_category(headline),
                 "status": "reported",
-                "status_label": "Global Intelligence Wire",
+                "status_label": "Reported / Unverified",
                 "summary": headline[:260],
                 "source_name": "GDELT Global Radar",
                 "source_url": src_url
-            })
+            }))
     except Exception as e:
         print(f"GDELT fetch error: {e}")
     return items
@@ -105,29 +119,27 @@ def main():
 
     for item in existing_archive.get("items", []):
         if item.get("id"):
-            merged[str(item["id"])] = item
+            merged[str(item["id"])] = normalize_item(item)
 
     try:
         raw_uap = fetch_url(UAP_AMERICA_URL, timeout=25)
         uap_data = json.loads(raw_uap)
         for item in uap_data.get("items", []):
             if item.get("id"):
-                merged[str(item["id"])] = item
+                merged[str(item["id"])] = normalize_item(item)
     except Exception as e:
         print(f"UAP America fetch skipped: {e}")
 
-    gdelt_items = pull_gdelt_sightings()
-    print(f"Fetched {len(gdelt_items)} live GDELT geo-points.")
-    for item in gdelt_items:
+    for item in pull_gdelt_sightings():
         merged[str(item["id"])] = item
 
     custom_items = load_json(CUSTOM_FILE, [])
     if isinstance(custom_items, list):
         for item in custom_items:
             if item.get("id"):
-                merged[str(item["id"])] = item
+                merged[str(item["id"])] = normalize_item(item)
 
-    all_items = sorted(merged.values(), key=lambda x: str(x.get("date", "")), reverse=True)
+    all_items = sorted(merged.values(), key=lambda x: str(x.get("sort_key", "")), reverse=True)
     countries = sorted({i.get("country") for i in all_items if i.get("country")})
 
     output = {
