@@ -4,16 +4,18 @@ import re
 import time
 import urllib.request
 import urllib.parse
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
 ARCHIVE_FILE = "sightings.json"
 CUSTOM_FILE = "custom_reports.json"
 CACHE_FILE = "geocode_cache.json"
 UAP_AMERICA_URL = "https://uapamericatv.com/data/downloads/sightings.json"
-NUFORC_URL = "https://nuforc.org/subndx/?id=all"
+NUFORC_RSS_URL = "https://nuforc.org/feed/"
+REDDIT_UFOS_URL = "https://www.reddit.com/r/UFOs/new.json?limit=40"
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) UFOWorldMapBot/1.0"
+    "User-Agent": "Mozilla/5.0 (compatible; UFOWorldMapBot/2.0; +https://ufoworldmap.com)"
 }
 
 def load_json(path, default):
@@ -53,79 +55,95 @@ def geocode_place(place_query, cache):
     cache[key] = None
     return None
 
-def parse_nuforc_date(raw_date):
-    m = re.search(r"(\d{4}-\d{2}-\d{2})", raw_date)
-    if m:
-        return m.group(1)
-    m2 = re.search(r"(\d{1,2})/(\d{1,2})/(\d{2,4})", raw_date)
-    if m2:
-        mo, da, yr = m2.groups()
-        yr = f"20{yr}" if len(yr) == 2 else yr
-        return f"{yr}-{int(mo):02d}-{int(da):02d}"
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
-
-def pull_nuforc(cache, limit=30):
+def pull_nuforc_rss(cache):
     items = []
     try:
-        html = fetch_url(NUFORC_URL, timeout=25)
-        rows = re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S | re.I)
-        count = 0
-        for row in rows:
-            cols = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, flags=re.S | re.I)]
-            if len(cols) < 6:
+        xml_raw = fetch_url(NUFORC_RSS_URL, timeout=20)
+        root = ET.fromstring(xml_raw)
+        for item in root.findall(".//item")[:25]:
+            title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or NUFORC_RSS_URL).strip()
+            desc = re.sub(r"<[^>]+>", "", item.findtext("description") or "").strip()
+            pub = (item.findtext("pubDate") or "").strip()
+            if not title:
                 continue
-            link_m = re.search(r'href=["\']([^"\']*sighting/\?id=\d+[^"\']*)["\']', row, flags=re.I)
-            source_url = link_m.group(1) if link_m else NUFORC_URL
-            if source_url.startswith("/"):
-                source_url = "https://nuforc.org" + source_url
-
-            raw_dt, city, state, country, shape, summary = cols[0], cols[1], cols[2], cols[3], cols[4], cols[5]
-            if not city and not country:
+            coords = geocode_place(title, cache)
+            if not coords:
                 continue
+            dt_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            try:
+                from email.utils import parsedate_to_datetime
+                dt_str = parsedate_to_datetime(pub).strftime("%Y-%m-%d")
+            except Exception:
+                pass
+            uid = f"nuforc-rss-{abs(hash(link + title))}"
+            items.append({
+                "id": uid,
+                "date": dt_str,
+                "place": title,
+                "country": title.split(",")[-1].strip() if "," in title else "Global",
+                "region": title,
+                "lat": coords[0],
+                "lon": coords[1],
+                "category": "UAP",
+                "status": "reported",
+                "status_label": "NUFORC Feed",
+                "summary": desc[:260] if desc else f"Sighting report logged: {title}",
+                "source_name": "NUFORC",
+                "source_url": link
+            })
+    except Exception as e:
+        print(f"NUFORC RSS skipped: {e}")
+    return items
 
-            country = country or "USA"
-            place_parts = [p for p in [city, state, country] if p]
-            place = ", ".join(place_parts)
+def pull_reddit_sightings(cache):
+    items = []
+    try:
+        raw = fetch_url(REDDIT_UFOS_URL, timeout=20)
+        data = json.loads(raw)
+        for child in data.get("data", {}).get("children", []):
+            post = child.get("data", {})
+            flair = (post.get("link_flair_text") or "").lower()
+            title = (post.get("title") or "").strip()
+            if "sighting" not in flair and not re.search(r"\b(sighting|spotted|observed|over\s+[A-Z][a-z]+)\b", title):
+                continue
+            loc_m = re.search(r"\b(?:in|over|near)\s+([A-Z][a-zA-Z\s]{2,25}(?:,\s*[A-Z]{2,})?)", title)
+            if not loc_m:
+                continue
+            place = loc_m.group(1).strip(" .,-")
             coords = geocode_place(place, cache)
             if not coords:
                 continue
-
-            date_str = parse_nuforc_date(raw_dt)
-            uid_m = re.search(r"id=(\d+)", source_url)
-            uid = f"nuforc-{uid_m.group(1)}" if uid_m else f"nuforc-{abs(hash(place + date_str + summary[:25]))}"
-
+            created = post.get("created_utc", time.time())
+            dt_str = datetime.fromtimestamp(created, tz=timezone.utc).strftime("%Y-%m-%d")
+            uid = f"reddit-{post.get('id', abs(hash(title)))}"
             items.append({
                 "id": uid,
-                "date": date_str,
+                "date": dt_str,
                 "place": place,
-                "country": country,
-                "region": state or country,
+                "country": place.split(",")[-1].strip() if "," in place else "Global",
+                "region": place,
                 "lat": coords[0],
                 "lon": coords[1],
-                "category": shape or "UAP",
+                "category": "UAP / Sighting",
                 "status": "reported",
-                "status_label": "NUFORC Public Log",
-                "summary": summary[:280] if summary else "Witness sighting logged via NUFORC.",
-                "source_name": "NUFORC",
-                "source_url": source_url
+                "status_label": "Community Witness Log",
+                "summary": title[:260],
+                "source_name": "r/UFOs Sighting Log",
+                "source_url": "https://www.reddit.com" + post.get("permalink", "")
             })
-            count += 1
-            if count >= limit:
-                break
     except Exception as e:
-        print(f"NUFORC fetch skipped: {e}")
+        print(f"Reddit sightings skipped: {e}")
     return items
 
 def main():
     existing_archive = load_json(ARCHIVE_FILE, {"items": []})
     merged = {}
 
-    # 1. Mevcut kalici arsivdeki tum kayitlari koru
     for item in existing_archive.get("items", []):
         if item.get("id"):
             merged[str(item["id"])] = item
 
-    # 2. UAP America akisini cek ve arsivle
     try:
         raw_uap = fetch_url(UAP_AMERICA_URL, timeout=25)
         uap_data = json.loads(raw_uap)
@@ -133,23 +151,21 @@ def main():
             if item.get("id"):
                 merged[str(item["id"])] = item
     except Exception as e:
-        print(f"UAP America fetch skipped (archive preserved): {e}")
+        print(f"UAP America fetch skipped: {e}")
 
-    # 3. NUFORC son ihbarlarini cek ve arsivle
     cache = load_json(CACHE_FILE, {})
-    nuforc_items = pull_nuforc(cache, limit=30)
-    for item in nuforc_items:
+    for item in pull_nuforc_rss(cache):
+        merged[str(item["id"])] = item
+    for item in pull_reddit_sightings(cache):
         merged[str(item["id"])] = item
     save_json(CACHE_FILE, cache)
 
-    # 4. Senin ozel onayli ihbarlarini en uste ekle
     custom_items = load_json(CUSTOM_FILE, [])
     if isinstance(custom_items, list):
         for item in custom_items:
             if item.get("id"):
                 merged[str(item["id"])] = item
 
-    # Tarihe gore yeniden eskiye sirala
     all_items = sorted(merged.values(), key=lambda x: str(x.get("date", "")), reverse=True)
     countries = sorted({i.get("country") for i in all_items if i.get("country")})
 
