@@ -1,8 +1,23 @@
 {
   "updated": "2026-12-07",
-  "count": 364,
+  "count": 365,
   "countries": 42,
   "items": [
+    {
+      "id": "uwm-custom-001",
+      "date": "2026-12-07",
+      "place": "Istanbul, Turkey",
+      "country": "Turkey",
+      "region": "Europe / Asia",
+      "lat": 41.0082,
+      "lon": 28.9784,
+      "category": "Light / Orb",
+      "status": "corroborated",
+      "status_label": "Verified Witness Log",
+      "summary": "Luminous stationary orb observed moving silently across the Bosphorus skyline before ascending vertically.",
+      "source_name": "UFO World Direct Report",
+      "source_url": "https://ufoworldmap.com/report/"
+    },
     {
       "id": "20261204-UKEU-01",
       "date": "2026-12-04",
