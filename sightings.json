@@ -1,8 +1,27 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "count": 402,
   "countries": 44,
   "items": [
+    {
+      "id": "00000000-UKEU-01",
+      "date": "2026-12-08",
+      "date_precision": "unknown",
+      "date_display": "Date unknown",
+      "sort_key": "2026-12-08|day|00000000-UKEU-01",
+      "place": "Almonte, near Doñana National Park, Huelva",
+      "region": "Spain",
+      "country": "Spain",
+      "lat": 37.2612,
+      "lon": -6.5176,
+      "category": "USO",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "An undated mid-November account, published years later, describes a silent steady white light about 200 metres over a lagoon on a hunting estate between Almonte and Doñana on three nights; no official record was found.",
+      "source_name": "Huelva Información",
+      "source_url": "https://www.huelvainformacion.es/huelva/luces-extranas-vieron-tres-guardas-coto-donana_0_2007783052.html",
+      "desk": "UKEU"
+    },
     {
       "id": "uwm-custom-001",
       "date": "2026-12-07",
@@ -20,25 +39,6 @@
       "date_precision": "day",
       "date_display": "Dec 7, 2026",
       "sort_key": "2026-12-07|day|uwm-custom-001"
-    },
-    {
-      "id": "00000000-UKEU-01",
-      "date": "2026-12-07",
-      "date_precision": "unknown",
-      "date_display": "Date unknown",
-      "sort_key": "2026-12-07|day|00000000-UKEU-01",
-      "place": "Almonte, near Doñana National Park, Huelva",
-      "region": "Spain",
-      "country": "Spain",
-      "lat": 37.2612,
-      "lon": -6.5176,
-      "category": "USO",
-      "status": "reported",
-      "status_label": "Reported / Unverified",
-      "summary": "An undated mid-November account, published years later, describes a silent steady white light about 200 metres over a lagoon on a hunting estate between Almonte and Doñana on three nights; no official record was found.",
-      "source_name": "Huelva Información",
-      "source_url": "https://www.huelvainformacion.es/huelva/luces-extranas-vieron-tres-guardas-coto-donana_0_2007783052.html",
-      "desk": "UKEU"
     },
     {
       "id": "20261204-UKEU-01",
