@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-08",
-  "count": 402,
+  "updated": "2026-12-09",
+  "count": 404,
   "countries": 44,
   "items": [
     {
       "id": "00000000-UKEU-01",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "date_precision": "unknown",
       "date_display": "Date unknown",
-      "sort_key": "2026-12-08|day|00000000-UKEU-01",
+      "sort_key": "2026-12-09|day|00000000-UKEU-01",
       "place": "Almonte, near Doñana National Park, Huelva",
       "region": "Spain",
       "country": "Spain",
@@ -39,6 +39,25 @@
       "date_precision": "day",
       "date_display": "Dec 7, 2026",
       "sort_key": "2026-12-07|day|uwm-custom-001"
+    },
+    {
+      "id": "20261206-APAC-01",
+      "date": "2026-12-05",
+      "date_precision": "day",
+      "date_display": "Dec 5, 2026",
+      "sort_key": "2026-12-05|day|20261206-APAC-01",
+      "place": "Osaka",
+      "region": "Japan",
+      "country": "Japan",
+      "lat": 34.6938,
+      "lon": 135.5015,
+      "category": "UAP",
+      "status": "explained",
+      "status_label": "Explained",
+      "summary": "A live camera caught a pulsing light over Osaka that turned the sky purple-pink just before an explosion-like boom that residents said rattled windows, prompting online UFO speculation; lightning-detection data and Japan Meteorological Agency thunderstorm warnings point to a powerful winter lightning strike, though no official statement has named the cause.",
+      "source_name": "India Today (citing lightning-detection data and JMA warnings)",
+      "source_url": "https://www.indiatoday.in/science/story/watch-mysterious-purple-flash-lights-up-japans-osaka-before-explosion-like-boom-3055863-2026-12-07",
+      "desk": "APAC"
     },
     {
       "id": "20261204-UKEU-01",
@@ -2186,6 +2205,25 @@
       "source_name": "Sera Noticia",
       "source_url": "https://seranoticia.com/estan-aqui-nuevas-luces-ovni-en-la-misma-zona-de-la-costanera-donde-ya-hubo-avistamientos/",
       "desk": "LATAM"
+    },
+    {
+      "id": "20261118-USA-01",
+      "date": "2026-11-18",
+      "date_precision": "day",
+      "date_display": "Nov 18, 2026",
+      "sort_key": "2026-11-18|day|20261118-USA-01",
+      "place": "Tulsa, Oklahoma",
+      "region": "USA",
+      "country": "USA",
+      "lat": 36.154,
+      "lon": -95.9928,
+      "category": "UFO",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "A single witness reported a large, dark, silent triangular object with four to seven dim white lights underneath passing low and slowly over a field toward the east for 20 to 30 seconds; no photo of the object and no corroboration (published Dec 7, 2026).",
+      "source_name": "Front Page Detectives",
+      "source_url": "https://www.frontpagedetectives.com/p/tulsa-resident-reports-giant-ufo-sighting",
+      "desk": "USA"
     },
     {
       "id": "20261118-UKEU-03",
