@@ -9,6 +9,7 @@ import urllib.error
 import time
 
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 
 
 ARCHIVE_FILE = "sightings.json"
@@ -25,11 +26,12 @@ GDELT_DOC_URL = (
 
 GDELT_QUERY = (
     '(UFO OR UAP OR "unidentified flying object" '
-    'OR "mysterious lights")'
+    'OR "unidentified aerial phenomenon" '
+    'OR "flying saucer" OR "mysterious lights")'
 )
 
 HEADERS = {
-    "User-Agent": "UFOWorldMapBot/4.1 (+https://ufoworldmap.com)"
+    "User-Agent": "UFOWorldMapBot/4.2 (+https://ufoworldmap.com)"
 }
 
 
@@ -266,6 +268,132 @@ def pull_uap_america():
 
 
 # --------------------------------------------------
+# UFO / UAP NEWS RELEVANCE FILTER
+# --------------------------------------------------
+
+def is_relevant_news(article):
+
+    if not isinstance(article, dict):
+        return False
+
+    title = str(
+        article.get("title") or ""
+    ).strip().lower()
+
+    source_url = str(
+        article.get("source_url") or ""
+    ).strip().lower()
+
+    text = f"{title} {source_url}"
+
+    if not title:
+        return False
+
+    # Reject obvious metaphorical uses.
+    metaphor_patterns = [
+        r"\blike a ufo\b",
+        r"\blooks like a ufo\b",
+        r"\bkuin ufo\b",
+        r"\bas a ufo\b"
+    ]
+
+    for pattern in metaphor_patterns:
+        if re.search(pattern, text):
+            return False
+
+    # Strong UFO / UAP subject indicators.
+    direct_patterns = [
+        r"\bufo\b",
+        r"\buap\b",
+        r"\bunidentified flying object\b",
+        r"\bunidentified aerial phenomenon\b",
+        r"\bunidentified anomalous phenomenon\b",
+        r"\bflying saucer\b",
+        r"\bovni\b",
+        r"\bovnis\b",
+        r"\bavvistamento ufo\b",
+        r"\bavistamiento ovni\b"
+    ]
+
+    has_direct_term = any(
+        re.search(pattern, text)
+        for pattern in direct_patterns
+    )
+
+    # Words indicating an actual sighting, investigation,
+    # report, object, encounter or official statement.
+    context_patterns = [
+        r"\bsighting",
+        r"\bsighted\b",
+        r"\bseen\b",
+        r"\bspotted\b",
+        r"\breported\b",
+        r"\breport\b",
+        r"\bencounter",
+        r"\binvestigat",
+        r"\bobject",
+        r"\bcraft\b",
+        r"\blights\b",
+        r"\bphenomen",
+        r"\bincident\b",
+        r"\btestimony\b",
+        r"\bwitness",
+        r"\bvideo\b",
+        r"\bfootage\b",
+        r"\bmilitary\b",
+        r"\bpilot\b",
+        r"\bgovernment\b",
+        r"\bcongress\b",
+        r"\bhearing\b",
+        r"\bdisclosure\b",
+        r"\bavistamiento",
+        r"\bavvistamento",
+        r"\bosservazione",
+        r"\bobservacion",
+        r"\bobservação"
+    ]
+
+    has_context = any(
+        re.search(pattern, text)
+        for pattern in context_patterns
+    )
+
+    if has_direct_term and has_context:
+        return True
+
+    # Special case: reports about triangular objects.
+    # Triangle alone is not enough.
+    triangle_patterns = [
+        r"\btriangle\b",
+        r"\btriangular\b"
+    ]
+
+    sighting_patterns = [
+        r"\bsighting",
+        r"\breported\b",
+        r"\bobject",
+        r"\bcraft\b",
+        r"\blights\b",
+        r"\bwitness"
+    ]
+
+    has_triangle = any(
+        re.search(pattern, text)
+        for pattern in triangle_patterns
+    )
+
+    has_triangle_context = any(
+        re.search(pattern, text)
+        for pattern in sighting_patterns
+    )
+
+    if has_triangle and has_triangle_context:
+        return True
+
+    return False
+
+
+# --------------------------------------------------
 # GDELT NEWS SOURCE
 # --------------------------------------------------
 
@@ -308,6 +436,7 @@ def pull_gdelt_news():
             )
 
         articles = []
+        rejected = 0
 
         collected_at = utc_now().isoformat()
 
@@ -325,11 +454,26 @@ def pull_gdelt_news():
             ).strip()
 
             if not title or not source_url:
+                rejected += 1
                 continue
 
-            if not source_url.startswith(
-                ("http://", "https://")
-            ):
+            parsed_url = urlparse(source_url)
+
+            if parsed_url.scheme not in ("http", "https"):
+                rejected += 1
+                continue
+
+            if not parsed_url.netloc:
+                rejected += 1
+                continue
+
+            candidate = {
+                "title": title,
+                "source_url": source_url
+            }
+
+            if not is_relevant_news(candidate):
+                rejected += 1
                 continue
 
             uid = stable_id(
@@ -351,7 +495,11 @@ def pull_gdelt_news():
             })
 
         print(
-            f"GDELT: Retrieved {len(articles)} news articles."
+            f"GDELT: Retrieved {len(articles)} relevant news articles."
+        )
+
+        print(
+            f"GDELT: Rejected {rejected} irrelevant or invalid articles."
         )
 
         return articles
@@ -498,21 +646,34 @@ def main():
         f"Saved {len(all_items)} total archived sightings."
     )
 
-    # Merge GDELT news separately.
+    # --------------------------------------------------
+    # MERGE AND CLEAN GDELT NEWS
+    # --------------------------------------------------
+
     news_merged = {}
 
+    # Keep only relevant previously archived articles.
     for article in existing_news:
 
-        if (
-            isinstance(article, dict)
-            and article.get("id")
-        ):
-            news_merged[str(article["id"])] = article
+        if not isinstance(article, dict):
+            continue
+
+        if not article.get("id"):
+            continue
+
+        if not is_relevant_news(article):
+            continue
+
+        news_merged[str(article["id"])] = article
+
+    print(
+        f"Existing relevant news: {len(news_merged)} articles."
+    )
 
     new_articles = pull_gdelt_news()
 
     # None means the request failed.
-    # Preserve the previous news archive in that case.
+    # Keep relevant old articles if GDELT is unavailable.
     if new_articles is not None:
 
         for article in new_articles:
@@ -539,7 +700,7 @@ def main():
     )
 
     print(
-        f"Saved {len(all_news)} total GDELT news articles."
+        f"Saved {len(all_news)} total relevant GDELT news articles."
     )
 
 
