@@ -11,6 +11,7 @@ permissions:
 jobs:
   update-feed:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,12 +21,21 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run sighting archiver
+      - name: Run sighting and news archiver
         run: python fetch_sightings.py
 
-      - name: Commit and push updated archive
+      - name: Commit and push updated archives
         run: |
           git config user.name "UFOWorldMap Bot"
           git config user.email "bot@ufoworldmap.com"
-          git add sightings.json geocode_cache.json
-          git diff --staged --quiet || (git commit -m "Auto-update sightings archive" && git push)
+
+          git add sightings.json gdelt_news.json
+
+          if [ -f geocode_cache.json ]; then
+            git add geocode_cache.json
+          fi
+
+          git diff --staged --quiet || (
+            git commit -m "Auto-update sightings and GDELT news archives" &&
+            git push
+          )

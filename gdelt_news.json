@@ -1,0 +1,18 @@
+{
+  "updated": "2026-12-13",
+  "count": 1,
+  "articles": [
+    {
+      "id": "gdelt-news-0ec3a56051d3b2b1fcffb2c1",
+      "title": "Silent Triangle Sightings Reported in Towns Across Illinois",
+      "source_url": "https://101theeagle.com/illinois-triangle-objects-sightings/",
+      "source_name": "101theeagle.com",
+      "gdelt_seen_at": "20261208T171500Z",
+      "source_country": "",
+      "language": "English",
+      "collected_at": "2026-12-13T21:12:02.928424+00:00",
+      "record_type": "news",
+      "map_location_verified": false
+    }
+  ]
+}
