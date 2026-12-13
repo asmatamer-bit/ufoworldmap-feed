@@ -1,155 +1,388 @@
 import json
 import os
 import re
+import hashlib
+import tempfile
 import urllib.request
+import urllib.parse
 from datetime import datetime, timezone
 
 ARCHIVE_FILE = "sightings.json"
 CUSTOM_FILE = "custom_reports.json"
-UAP_AMERICA_URL = "https://uapamericatv.com/data/downloads/sightings.json"
-GDELT_GEO_URL = "https://api.gdeltproject.org/api/v2/geo/geo?query=(UFO%20OR%20UAP%20OR%20%22unidentified%20flying%20object%22%20OR%20%22mysterious%20lights%22)&mode=PointData&format=GeoJSON&timespan=7d&maxpoints=60"
+GDELT_NEWS_FILE = "gdelt_news.json"
+
+UAP_AMERICA_URL = (
+    "https://uapamericatv.com/data/downloads/sightings.json"
+)
+
+GDELT_DOC_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
+
+GDELT_QUERY = (
+    '(UFO OR UAP OR "unidentified flying object" '
+    'OR "mysterious lights")'
+)
 
 HEADERS = {
-    "User-Agent": "UFOWorldMapBot/3.1 (+https://ufoworldmap.com)"
+    "User-Agent": "UFOWorldMapBot/4.0 (+https://ufoworldmap.com)"
 }
 
+
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
+def today_string():
+    return utc_now().strftime("%Y-%m-%d")
+
+
 def load_json(path, default):
-    if os.path.exists(path):
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return default
+    """Dosya yoksa varsayılanı kullanır; bozuk dosyayı sessizce geçmez."""
+    if not os.path.exists(path):
+        return default
+
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
 
 def save_json(path, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    """Önce geçici dosyaya yazar, sonra güvenli şekilde değiştirir."""
+    directory = os.path.dirname(os.path.abspath(path))
 
-def fetch_url(url, timeout=25):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="ignore")
+    fd, temp_path = tempfile.mkstemp(
+        prefix=".tmp_",
+        suffix=".json",
+        dir=directory
+    )
 
-def format_display_date(dt_str):
     try:
-        dt = datetime.strptime(dt_str[:10], "%Y-%m-%d")
-        return dt.strftime("%b %-d, %Y") if os.name != "nt" else dt.strftime("%b %d, %Y").replace(" 0", " ")
-    except Exception:
-        return dt_str
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
 
-def detect_category(text):
-    t = text.lower()
-    if any(w in t for w in ["triangle", "triangular", "chevron", "v-shape"]):
-        return "Triangle"
-    if any(w in t for w in ["disc", "disk", "saucer"]):
-        return "Disc"
-    if any(w in t for w in ["cigar", "cylinder", "tube"]):
-        return "Cylinder"
-    if any(w in t for w in ["orb", "sphere", "ball"]):
-        return "Sphere / Orb"
-    if any(w in t for w in ["light", "flash", "fireball", "glow"]):
-        return "Light / Orb"
-    return "UAP / Sighting"
+        os.replace(temp_path, path)
+
+    except Exception:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+        raise
+
+
+def fetch_url(url, timeout=30):
+    req = urllib.request.Request(url, headers=HEADERS)
+
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        return response.read().decode("utf-8", errors="replace")
+
+
+def stable_id(prefix, value):
+    digest = hashlib.sha256(
+        value.encode("utf-8")
+    ).hexdigest()[:24]
+
+    return f"{prefix}-{digest}"
+
+
+def format_display_date(date_string):
+    try:
+        dt = datetime.strptime(date_string[:10], "%Y-%m-%d")
+        return dt.strftime("%b %d, %Y").replace(" 0", " ")
+    except (ValueError, TypeError):
+        return "Date unknown"
+
 
 def normalize_item(item):
-    dt_str = str(item.get("date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))[:10]
-    uid = str(item.get("id") or f"item-{abs(hash(str(item)))}")
-    item["date"] = dt_str
-    item["date_precision"] = item.get("date_precision") or "day"
-    item["date_display"] = item.get("date_display") or format_display_date(dt_str)
-    item["sort_key"] = f"{dt_str}|day|{uid}"
+    """Gözlem kaydını koruyarak eksik teknik alanları tamamlar."""
+    if not isinstance(item, dict):
+        raise ValueError("Invalid sighting record")
+
+    item = dict(item)
+
+    if not item.get("id"):
+        canonical = json.dumps(
+            item,
+            ensure_ascii=False,
+            sort_keys=True
+        )
+        item["id"] = stable_id("item", canonical)
+
+    uid = str(item["id"])
+
+    date_value = str(item.get("date") or "").strip()
+
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_value):
+        date_value = date_value
+    else:
+        date_value = ""
+
+    if date_value:
+        item["date"] = date_value
+    else:
+        item.pop("date", None)
+
+    item["date_precision"] = (
+        item.get("date_precision") or "unknown"
+    )
+
+    if not item.get("date_display"):
+        item["date_display"] = (
+            format_display_date(date_value)
+            if date_value
+            else "Date unknown"
+        )
+
+    if not item.get("sort_key"):
+        sort_date = date_value or "0000-00-00"
+        precision = str(item["date_precision"])
+
+        item["sort_key"] = (
+            f"{sort_date}|{precision}|{uid}"
+        )
+
     return item
 
-def pull_gdelt_sightings():
-    items = []
+
+def pull_uap_america():
     try:
-        raw = fetch_url(GDELT_GEO_URL, timeout=25)
+        raw = fetch_url(UAP_AMERICA_URL)
         data = json.loads(raw)
-        today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-        for feat in data.get("features", []):
-            geom = feat.get("geometry") or {}
-            coords = geom.get("coordinates") or []
-            props = feat.get("properties") or {}
-            if len(coords) < 2:
-                continue
+        if not isinstance(data, dict):
+            raise ValueError("Invalid UAP America response")
 
-            lon = round(float(coords[0]), 4)
-            lat = round(float(coords[1]), 4)
-            if lat == 0.0 and lon == 0.0:
-                continue
+        records = data.get("items")
 
-            place_name = (props.get("name") or "Global Observation Zone").strip()
-            html_blob = props.get("html") or ""
+        if not isinstance(records, list):
+            raise ValueError("UAP America items list missing")
 
-            m_link = re.search(r'href="([^"]+)"[^>]*>([^<]+)<', html_blob)
-            if m_link:
-                src_url = m_link.group(1).strip()
-                headline = re.sub(r"\s+", " ", m_link.group(2)).strip()
-            else:
-                src_url = "https://www.gdeltproject.org/"
-                headline = f"Global UAP / aerial anomaly report near {place_name}."
+        items = []
 
-            country = place_name.split(",")[-1].strip() if "," in place_name else place_name
-            uid = f"gdelt-{abs(hash(place_name + str(lat) + str(lon)))}"
+        for record in records:
+            if isinstance(record, dict):
+                items.append(normalize_item(record))
 
-            items.append(normalize_item({
-                "id": uid,
-                "date": today_str,
-                "place": place_name,
-                "country": country,
-                "region": place_name,
-                "lat": lat,
-                "lon": lon,
-                "category": detect_category(headline),
-                "status": "reported",
-                "status_label": "Reported / Unverified",
-                "summary": headline[:260],
-                "source_name": "GDELT Global Radar",
-                "source_url": src_url
-            }))
-    except Exception as e:
-        print(f"GDELT fetch error: {e}")
-    return items
+        print(
+            f"UAP America: Retrieved {len(items)} records."
+        )
 
-def main():
-    existing_archive = load_json(ARCHIVE_FILE, {"items": []})
-    merged = {}
+        return items
 
-    for item in existing_archive.get("items", []):
-        if item.get("id"):
-            merged[str(item["id"])] = normalize_item(item)
-
-    try:
-        raw_uap = fetch_url(UAP_AMERICA_URL, timeout=25)
-        uap_data = json.loads(raw_uap)
-        for item in uap_data.get("items", []):
-            if item.get("id"):
-                merged[str(item["id"])] = normalize_item(item)
     except Exception as e:
         print(f"UAP America fetch skipped: {e}")
+        return None
 
-    for item in pull_gdelt_sightings():
-        merged[str(item["id"])] = item
 
-    custom_items = load_json(CUSTOM_FILE, [])
-    if isinstance(custom_items, list):
-        for item in custom_items:
-            if item.get("id"):
-                merged[str(item["id"])] = normalize_item(item)
+def pull_gdelt_news():
+    """Haberleri toplar; gözlem koordinatı üretmez."""
+    params = {
+        "query": GDELT_QUERY,
+        "mode": "ArtList",
+        "format": "json",
+        "timespan": "7d",
+        "maxrecords": 50,
+        "sort": "DateDesc"
+    }
 
-    all_items = sorted(merged.values(), key=lambda x: str(x.get("sort_key", "")), reverse=True)
-    countries = sorted({i.get("country") for i in all_items if i.get("country")})
+    url = (
+        GDELT_DOC_URL
+        + "?"
+        + urllib.parse.urlencode(params)
+    )
+
+    try:
+        raw = fetch_url(url, timeout=30)
+        data = json.loads(raw)
+
+        if not isinstance(data, dict):
+            raise ValueError("Invalid GDELT response")
+
+        articles_data = data.get("articles")
+
+        if not isinstance(articles_data, list):
+            raise ValueError(
+                "GDELT articles list missing; "
+                "response may contain an API error."
+            )
+
+        articles = []
+        collected_at = utc_now().isoformat()
+
+        for article in articles_data:
+            if not isinstance(article, dict):
+                continue
+
+            title = str(
+                article.get("title") or ""
+            ).strip()
+
+            source_url = str(
+                article.get("url") or ""
+            ).strip()
+
+            if not title or not source_url:
+                continue
+
+            if not source_url.startswith(("http://", "https://")):
+                continue
+
+            uid = stable_id("gdelt-news", source_url)
+
+            articles.append({
+                "id": uid,
+                "title": title,
+                "source_url": source_url,
+                "source_name": article.get("domain"),
+                "gdelt_seen_at": article.get("seendate"),
+                "source_country": article.get("sourcecountry"),
+                "language": article.get("language"),
+                "collected_at": collected_at,
+                "record_type": "news",
+                "map_location_verified": False
+            })
+
+        print(
+            f"GDELT: Retrieved {len(articles)} news articles."
+        )
+
+        return articles
+
+    except Exception as e:
+        print(f"GDELT news fetch error: {e}")
+        return None
+
+
+def load_existing_sightings():
+    data = load_json(
+        ARCHIVE_FILE,
+        {"items": []}
+    )
+
+    if not isinstance(data, dict):
+        raise ValueError("sightings.json must contain an object")
+
+    items = data.get("items")
+
+    if not isinstance(items, list):
+        raise ValueError("sightings.json items must be a list")
+
+    return items
+
+
+def load_custom_reports():
+    data = load_json(CUSTOM_FILE, [])
+
+    if not isinstance(data, list):
+        raise ValueError(
+            "custom_reports.json must contain a list"
+        )
+
+    return data
+
+
+def load_existing_news():
+    data = load_json(
+        GDELT_NEWS_FILE,
+        {"articles": []}
+    )
+
+    if not isinstance(data, dict):
+        raise ValueError("gdelt_news.json must contain an object")
+
+    articles = data.get("articles")
+
+    if not isinstance(articles, list):
+        raise ValueError(
+            "gdelt_news.json articles must be a list"
+        )
+
+    return articles
+
+
+def main():
+    # 1. Mevcut gözlem arşivini yükle.
+    existing_items = load_existing_sightings()
+    merged = {}
+
+    for item in existing_items:
+        normalized = normalize_item(item)
+        merged[str(normalized["id"])] = normalized
+
+    print(
+        f"Existing archive: {len(merged)} records."
+    )
+
+    # 2. UAP America kayıtlarını ekle veya güncelle.
+    uap_items = pull_uap_america()
+
+    if uap_items is not None:
+        for item in uap_items:
+            merged[str(item["id"])] = item
+
+    # 3. Kullanıcı raporlarını koru.
+    custom_items = load_custom_reports()
+
+    for item in custom_items:
+        normalized = normalize_item(item)
+        merged[str(normalized["id"])] = normalized
+
+    # 4. Gözlem arşivini kaydet.
+    all_items = sorted(
+        merged.values(),
+        key=lambda x: str(x.get("sort_key", "")),
+        reverse=True
+    )
+
+    countries = sorted({
+        item.get("country")
+        for item in all_items
+        if item.get("country")
+    })
 
     output = {
-        "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "updated": today_string(),
         "count": len(all_items),
         "countries": len(countries),
         "items": all_items
     }
+
     save_json(ARCHIVE_FILE, output)
-    print(f"Saved {len(all_items)} total archived sightings.")
+
+    print(
+        f"Saved {len(all_items)} total archived sightings."
+    )
+
+    # 5. GDELT haber arşivini ayrı yönet.
+    existing_news = load_existing_news()
+    news_merged = {}
+
+    for article in existing_news:
+        if isinstance(article, dict) and article.get("id"):
+            news_merged[str(article["id"])] = article
+
+    new_articles = pull_gdelt_news()
+
+    if new_articles is not None:
+        for article in new_articles:
+            news_merged[str(article["id"])] = article
+
+    all_news = sorted(
+        news_merged.values(),
+        key=lambda x: str(x.get("gdelt_seen_at") or ""),
+        reverse=True
+    )
+
+    news_output = {
+        "updated": today_string(),
+        "count": len(all_news),
+        "articles": all_news
+    }
+
+    save_json(GDELT_NEWS_FILE, news_output)
+
+    print(
+        f"Saved {len(all_news)} total GDELT news articles."
+    )
+
 
 if __name__ == "__main__":
     main()
