@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "count": 412,
   "countries": 46,
   "items": [
     {
       "id": "00000000-UKEU-01",
-      "date": "2026-12-12",
+      "date": "2026-12-13",
       "date_precision": "unknown",
       "date_display": "Date unknown",
-      "sort_key": "2026-12-12|day|00000000-UKEU-01",
+      "sort_key": "2026-12-13|day|00000000-UKEU-01",
       "place": "Almonte, near Doñana National Park, Huelva",
       "region": "Spain",
       "country": "Spain",
