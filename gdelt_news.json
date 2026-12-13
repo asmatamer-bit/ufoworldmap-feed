@@ -1,31 +1,7 @@
 {
   "updated": "2026-12-13",
-  "count": 4,
+  "count": 1,
   "articles": [
-    {
-      "id": "gdelt-news-242655d72ade4ed3431c07a6",
-      "title": "Confira lista com 81 concursos abertos e 34 . 848 vagas em todo o país",
-      "source_url": "https://www.correiobraziliense.com.br/euestudante/concursos/2026/12/7553274-confira-lista-com-81-concursos-abertos-e-34-848-vagas-em-todo-o-pais.html",
-      "source_name": "correiobraziliense.com.br",
-      "gdelt_seen_at": "20261213T164500Z",
-      "source_country": "Brazil",
-      "language": "Portuguese",
-      "collected_at": "2026-12-13T21:12:02.928424+00:00",
-      "record_type": "news",
-      "map_location_verified": false
-    },
-    {
-      "id": "gdelt-news-1e6c6ff6b31a4b0c165ea6f7",
-      "title": "Si apre il portellone del bus Studentessa di 21 anni cade e viene investita",
-      "source_url": "https://www.zazoom.it/2026-12-09/si-apre-il-portellone-del-bus-studentessa-di-21-anni-cade-e-viene-investita/20031964/",
-      "source_name": "zazoom.it",
-      "gdelt_seen_at": "20261209T063000Z",
-      "source_country": "Italy",
-      "language": "Italian",
-      "collected_at": "2026-12-13T21:12:02.928424+00:00",
-      "record_type": "news",
-      "map_location_verified": false
-    },
     {
       "id": "gdelt-news-0ec3a56051d3b2b1fcffb2c1",
       "title": "Silent Triangle Sightings Reported in Towns Across Illinois",
@@ -34,18 +10,6 @@
       "gdelt_seen_at": "20261208T171500Z",
       "source_country": "",
       "language": "English",
-      "collected_at": "2026-12-13T21:12:02.928424+00:00",
-      "record_type": "news",
-      "map_location_verified": false
-    },
-    {
-      "id": "gdelt-news-cb2182b2c3ff5c124c4dfcd0",
-      "title": "Kone kuin ufo koristaa Kuoman uutta tehdasta Mäntyharjussa –  Näissä tiloissa voimme kasvaa",
-      "source_url": "https://www.itahame.fi/paikalliset/10019095",
-      "source_name": "itahame.fi",
-      "gdelt_seen_at": "20261207T114500Z",
-      "source_country": "Finland",
-      "language": "Finnish",
       "collected_at": "2026-12-13T21:12:02.928424+00:00",
       "record_type": "news",
       "map_location_verified": false
