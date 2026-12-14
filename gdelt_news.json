@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "count": 1,
   "articles": [
     {
@@ -10,7 +10,7 @@
       "gdelt_seen_at": "20261208T171500Z",
       "source_country": "",
       "language": "English",
-      "collected_at": "2026-12-13T21:46:14.218121+00:00",
+      "collected_at": "2026-12-14T04:52:08.147866+00:00",
       "record_type": "news",
       "map_location_verified": false
     }
