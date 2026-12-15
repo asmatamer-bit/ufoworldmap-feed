@@ -1,8 +1,27 @@
 {
-  "updated": "2026-12-14",
-  "count": 412,
+  "updated": "2026-12-15",
+  "count": 414,
   "countries": 46,
   "items": [
+    {
+      "id": "20261210-INTL-01",
+      "date": "2026-12-10",
+      "date_precision": "day",
+      "date_display": "Dec 10, 2026",
+      "sort_key": "2026-12-10|day|20261210-INTL-01",
+      "place": "Severny Khimmash, Yekaterinburg",
+      "region": "Russia",
+      "country": "Russia",
+      "lat": 56.8389,
+      "lon": 60.6057,
+      "category": "UAP",
+      "status": "explained",
+      "status_label": "Explained",
+      "summary": "A reader sent local outlet E1.RU photos of bright vertical streaks of light over the night sky that were visible for only a few minutes; the outlet attributed it to a light pillar, ice crystals reflecting ground lights in the cold, which is a natural explanation.",
+      "source_name": "E1.RU (Yekaterinburg)",
+      "source_url": "https://www.e1.ru/text/autumn/2026/12/10/76822402/",
+      "desk": "INTL"
+    },
     {
       "id": "20261210-APAC-02",
       "date": "2026-12-10",
@@ -78,6 +97,25 @@
       "source_name": "KIDY Fox West Texas (myfoxzone.com)",
       "source_url": "https://www.myfoxzone.com/article/news/community/san-angelo-looks-up-and-asks-what-are-those-lights/504-5e8689e6-e78f-400c-8486-94f045c8d296",
       "desk": "USA"
+    },
+    {
+      "id": "20261208-INTL-01",
+      "date": "2026-12-08",
+      "date_precision": "day",
+      "date_display": "Dec 8, 2026",
+      "sort_key": "2026-12-08|day|20261208-INTL-01",
+      "place": "Mineralnye Vody, Stavropol Krai",
+      "region": "Russia",
+      "country": "Russia",
+      "lat": 44.2085,
+      "lon": 43.1378,
+      "category": "UAP",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "An anonymous resident told a local Telegram-style news channel that unidentified objects resembling drones flew over the town's 12th microdistrict on the evenings of Dec 8 and 9 and did not look like ordinary aircraft; this is a single unverified claim with no official comment.",
+      "source_name": "Puls MinVod (local channel on MAX)",
+      "source_url": "https://max.ru/puls_minvod/AaJexByHfH4",
+      "desk": "INTL"
     },
     {
       "id": "uwm-custom-001",
