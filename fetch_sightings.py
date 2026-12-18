@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import re
 import hashlib
@@ -15,6 +16,7 @@ from urllib.parse import urlparse
 ARCHIVE_FILE = "sightings.json"
 CUSTOM_FILE = "custom_reports.json"
 GDELT_NEWS_FILE = "gdelt_news.json"
+IGNORED_FILE = "ignored_ids.json"
 
 UAP_AMERICA_URL = (
     "https://uapamericatv.com/data/downloads/sightings.json"
@@ -32,6 +34,23 @@ GDELT_QUERY = (
 
 HEADERS = {
     "User-Agent": "UFOWorldMapBot/4.2 (+https://ufoworldmap.com)"
+}
+
+# List/archive pages shared by multiple distinct incidents (do NOT dedupe by URL)
+GENERIC_URLS = {
+    "https://www.ufo-db.com/WfrmSichtungListe.aspx",
+    "https://www.ufomeldpunt.nl/",
+    "https://droneobservatory.eu/en/incidents",
+    "https://droneobservatory.eu/en/incidents/2026",
+    "https://www.war.gov/UFO/",
+    "https://ufoworldmap.com/report/",
+}
+
+DEDUPE_STOPWORDS = {
+    "the", "and", "for", "that", "with", "from", "over", "near", "after",
+    "before", "seen", "spotted", "reported", "object", "objects", "ufo",
+    "uap", "light", "lights", "sky", "mystery", "strange", "unknown", "into",
+    "witness", "local", "time", "official", "explanation", "found"
 }
 
 
@@ -225,6 +244,132 @@ def normalize_item(item):
 
 
 # --------------------------------------------------
+# DEDUPLICATION SYSTEM
+# --------------------------------------------------
+
+def load_ignored_ids():
+    data = load_json(IGNORED_FILE, [])
+
+    if not isinstance(data, list):
+        raise ValueError(
+            "ignored_ids.json must contain a list"
+        )
+
+    return {str(x).strip() for x in data if str(x).strip()}
+
+
+def _tokenize_text(text):
+    words = re.findall(r"[a-z]{4,}", (text or "").lower())
+    return {w for w in words if w not in DEDUPE_STOPWORDS}
+
+
+def _parse_iso_date(date_str):
+    try:
+        return datetime.strptime(str(date_str)[:10], "%Y-%m-%d")
+    except (ValueError, TypeError):
+        return None
+
+
+def _is_generic_url(url):
+    if not url:
+        return True
+    if url in GENERIC_URLS:
+        return True
+    if url.lower().endswith(".pdf"):
+        return True
+    return False
+
+
+def _is_same_event(a, b):
+    da = _parse_iso_date(a.get("date"))
+    db = _parse_iso_date(b.get("date"))
+    if not da or not db or abs((da - db).days) > 1:
+        return False
+
+    try:
+        lat_a, lon_a = float(a.get("lat")), float(a.get("lon"))
+        lat_b, lon_b = float(b.get("lat")), float(b.get("lon"))
+    except (TypeError, ValueError):
+        return False
+
+    # ~35 km proximity threshold
+    if math.hypot(lat_a - lat_b, lon_a - lon_b) > 0.35:
+        return False
+
+    wa = _tokenize_text(
+        f"{a.get('summary', '')} {a.get('place', '')}"
+    )
+    wb = _tokenize_text(
+        f"{b.get('summary', '')} {b.get('place', '')}"
+    )
+    if not wa or not wb:
+        return False
+
+    common = wa & wb
+    similarity = len(common) / min(len(wa), len(wb))
+
+    return len(common) >= 2 and similarity >= 0.40
+
+
+def _record_priority(item):
+    uid = str(item.get("id", ""))
+    is_custom = 1 if uid.startswith("uwm-custom-") else 0
+    is_not_rss = 0 if uid.startswith("rss-") else 1
+    summary_len = len(str(item.get("summary") or ""))
+    return (is_custom, is_not_rss, summary_len)
+
+
+def dedupe_sightings(items, ignored_ids):
+    sorted_items = sorted(
+        items,
+        key=_record_priority,
+        reverse=True
+    )
+
+    kept = []
+    seen_ids = set()
+    seen_urls = set()
+
+    removed_ignored = 0
+    removed_url = 0
+    removed_similar = 0
+
+    for item in sorted_items:
+        uid = str(item.get("id", ""))
+        url = str(item.get("source_url") or "").strip()
+
+        if uid in ignored_ids:
+            removed_ignored += 1
+            continue
+
+        if uid in seen_ids:
+            continue
+
+        # Always keep custom user reports even if close to another report
+        if not uid.startswith("uwm-custom-"):
+            if not _is_generic_url(url) and url in seen_urls:
+                removed_url += 1
+                continue
+
+            if any(_is_same_event(item, existing) for existing in kept):
+                removed_similar += 1
+                continue
+
+        kept.append(item)
+        seen_ids.add(uid)
+        if not _is_generic_url(url):
+            seen_urls.add(url)
+
+    print(
+        f"Dedupe summary: removed {removed_ignored} ignored, "
+        f"{removed_url} duplicate-URL, "
+        f"{removed_similar} similar-event records."
+    )
+
+    return kept
+
+
+# --------------------------------------------------
 # UAP AMERICA SOURCE
 # --------------------------------------------------
 
@@ -289,7 +434,6 @@ def is_relevant_news(article):
     if not title:
         return False
 
-    # Reject obvious metaphorical uses.
     metaphor_patterns = [
         r"\blike a ufo\b",
         r"\blooks like a ufo\b",
@@ -301,7 +445,6 @@ def is_relevant_news(article):
         if re.search(pattern, text):
             return False
 
-    # Strong UFO / UAP subject indicators.
     direct_patterns = [
         r"\bufo\b",
         r"\buap\b",
@@ -320,8 +463,6 @@ def is_relevant_news(article):
         for pattern in direct_patterns
     )
 
-    # Words indicating an actual sighting, investigation,
-    # report, object, encounter or official statement.
     context_patterns = [
         r"\bsighting",
         r"\bsighted\b",
@@ -361,8 +502,6 @@ def is_relevant_news(article):
     if has_direct_term and has_context:
         return True
 
-    # Special case: reports about triangular objects.
-    # Triangle alone is not enough.
     triangle_patterns = [
         r"\btriangle\b",
         r"\btriangular\b"
@@ -585,6 +724,11 @@ def main():
     existing_items = load_existing_sightings()
     custom_items = load_custom_reports()
     existing_news = load_existing_news()
+    ignored_ids = load_ignored_ids()
+
+    print(
+        f"Loaded {len(ignored_ids)} ignored IDs."
+    )
 
     # Merge existing sightings.
     merged = {}
@@ -615,9 +759,15 @@ def main():
 
         merged[str(normalized["id"])] = normalized
 
+    # Permanently deduplicate & apply ignored_ids blocklist.
+    cleaned_items = dedupe_sightings(
+        list(merged.values()),
+        ignored_ids
+    )
+
     # Build sightings archive.
     all_items = sorted(
-        merged.values(),
+        cleaned_items,
         key=lambda x: str(
             x.get("sort_key", "")
         ),
@@ -652,7 +802,6 @@ def main():
 
     news_merged = {}
 
-    # Keep only relevant previously archived articles.
     for article in existing_news:
 
         if not isinstance(article, dict):
@@ -672,8 +821,6 @@ def main():
 
     new_articles = pull_gdelt_news()
 
-    # None means the request failed.
-    # Keep relevant old articles if GDELT is unavailable.
     if new_articles is not None:
 
         for article in new_articles:
