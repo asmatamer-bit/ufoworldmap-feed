@@ -1,7 +1,43 @@
 {
-  "updated": "2026-12-17",
-  "count": 11,
+  "updated": "2026-12-18",
+  "count": 14,
   "articles": [
+    {
+      "id": "gdelt-news-66ca2aeee4496fd1c88f5b34",
+      "title": "UFO Sightings Daily",
+      "source_url": "https://www.ufosightingsdaily.com/search?updated-max=2026-12-14T19:11:00-07:00&max-results=10",
+      "source_name": "ufosightingsdaily.com",
+      "gdelt_seen_at": "20261217T100000Z",
+      "source_country": "United States",
+      "language": "English",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
+      "record_type": "news",
+      "map_location_verified": false
+    },
+    {
+      "id": "gdelt-news-7f19952ab57abb7bd376dd2e",
+      "title": "UFO Sightings Daily : Stunning Martian God Statue Found On Mars In NASA Curiosity Photo , Oct 2015 , UFO Sighting News .",
+      "source_url": "https://www.ufosightingsdaily.com/2026/12/stunning-martian-god-statue-found-on.html",
+      "source_name": "ufosightingsdaily.com",
+      "gdelt_seen_at": "20261217T100000Z",
+      "source_country": "United States",
+      "language": "English",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
+      "record_type": "news",
+      "map_location_verified": false
+    },
+    {
+      "id": "gdelt-news-6263c2773bf3712e687f42cc",
+      "title": "UFO Sightings Daily : Martian god statue",
+      "source_url": "https://www.ufosightingsdaily.com/search/label/Martian%20god%20statue",
+      "source_name": "ufosightingsdaily.com",
+      "gdelt_seen_at": "20261217T100000Z",
+      "source_country": "United States",
+      "language": "English",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
+      "record_type": "news",
+      "map_location_verified": false
+    },
     {
       "id": "gdelt-news-9d311136cd7f522c6e20b4ca",
       "title": "UFO Sightings Daily : Obama",
@@ -10,7 +46,7 @@
       "gdelt_seen_at": "20261216T053000Z",
       "source_country": "United States",
       "language": "English",
-      "collected_at": "2026-12-17T03:39:12.821777+00:00",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
       "record_type": "news",
       "map_location_verified": false
     },
@@ -22,7 +58,7 @@
       "gdelt_seen_at": "20261216T053000Z",
       "source_country": "United States",
       "language": "English",
-      "collected_at": "2026-12-17T03:39:12.821777+00:00",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
       "record_type": "news",
       "map_location_verified": false
     },
@@ -34,7 +70,7 @@
       "gdelt_seen_at": "20261216T053000Z",
       "source_country": "United States",
       "language": "English",
-      "collected_at": "2026-12-17T03:39:12.821777+00:00",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
       "record_type": "news",
       "map_location_verified": false
     },
@@ -46,7 +82,7 @@
       "gdelt_seen_at": "20261216T053000Z",
       "source_country": "United States",
       "language": "English",
-      "collected_at": "2026-12-17T03:39:12.821777+00:00",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
       "record_type": "news",
       "map_location_verified": false
     },
@@ -58,7 +94,7 @@
       "gdelt_seen_at": "20261216T053000Z",
       "source_country": "United States",
       "language": "English",
-      "collected_at": "2026-12-17T03:39:12.821777+00:00",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
       "record_type": "news",
       "map_location_verified": false
     },
@@ -70,7 +106,7 @@
       "gdelt_seen_at": "20261216T053000Z",
       "source_country": "United States",
       "language": "English",
-      "collected_at": "2026-12-17T03:39:12.821777+00:00",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
       "record_type": "news",
       "map_location_verified": false
     },
@@ -82,7 +118,7 @@
       "gdelt_seen_at": "20261216T053000Z",
       "source_country": "United States",
       "language": "English",
-      "collected_at": "2026-12-17T03:39:12.821777+00:00",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
       "record_type": "news",
       "map_location_verified": false
     },
@@ -94,7 +130,7 @@
       "gdelt_seen_at": "20261216T053000Z",
       "source_country": "United States",
       "language": "English",
-      "collected_at": "2026-12-17T03:39:12.821777+00:00",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
       "record_type": "news",
       "map_location_verified": false
     },
@@ -106,7 +142,7 @@
       "gdelt_seen_at": "20261216T053000Z",
       "source_country": "United States",
       "language": "English",
-      "collected_at": "2026-12-17T03:39:12.821777+00:00",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
       "record_type": "news",
       "map_location_verified": false
     },
@@ -118,7 +154,7 @@
       "gdelt_seen_at": "20261216T053000Z",
       "source_country": "United States",
       "language": "English",
-      "collected_at": "2026-12-17T03:39:12.821777+00:00",
+      "collected_at": "2026-12-18T03:43:52.801731+00:00",
       "record_type": "news",
       "map_location_verified": false
     },
