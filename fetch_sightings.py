@@ -18,6 +18,9 @@ CUSTOM_FILE = "custom_reports.json"
 GDELT_NEWS_FILE = "gdelt_news.json"
 IGNORED_FILE = "ignored_ids.json"
 
+LAYERS_DIR = "layers"
+INITIAL_LIMIT = 500
+
 UAP_AMERICA_URL = (
     "https://uapamericatv.com/data/downloads/sightings.json"
 )
@@ -36,7 +39,6 @@ HEADERS = {
     "User-Agent": "UFOWorldMapBot/4.2 (+https://ufoworldmap.com)"
 }
 
-# List/archive pages shared by multiple distinct incidents (do NOT dedupe by URL)
 GENERIC_URLS = {
     "https://www.ufo-db.com/WfrmSichtungListe.aspx",
     "https://www.ufomeldpunt.nl/",
@@ -53,10 +55,6 @@ DEDUPE_STOPWORDS = {
     "witness", "local", "time", "official", "explanation", "found"
 }
 
-
-# --------------------------------------------------
-# GENERAL FUNCTIONS
-# --------------------------------------------------
 
 def utc_now():
     return datetime.now(timezone.utc)
@@ -76,6 +74,7 @@ def load_json(path, default):
 
 def save_json(path, data):
     directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
 
     fd, temp_path = tempfile.mkstemp(
         prefix=".tmp_",
@@ -118,10 +117,6 @@ def fetch_url(url, timeout=30):
         )
 
 
-# --------------------------------------------------
-# GDELT RETRY SYSTEM
-# --------------------------------------------------
-
 def fetch_url_with_retry(url, timeout=30, attempts=3):
     delays = [15, 30]
 
@@ -130,15 +125,10 @@ def fetch_url_with_retry(url, timeout=30, attempts=3):
             return fetch_url(url, timeout=timeout)
 
         except urllib.error.HTTPError as e:
-
-            if e.code != 429:
-                raise
-
-            if attempt == attempts - 1:
+            if e.code != 429 or attempt == attempts - 1:
                 raise
 
             retry_after = e.headers.get("Retry-After")
-
             if retry_after and retry_after.isdigit():
                 delay = min(int(retry_after), 120)
             else:
@@ -148,43 +138,37 @@ def fetch_url_with_retry(url, timeout=30, attempts=3):
                 f"GDELT rate limit (429). "
                 f"Waiting {delay} seconds before retry..."
             )
-
             time.sleep(delay)
 
-    raise RuntimeError(
-        "GDELT request failed after retries."
-    )
+    raise RuntimeError("GDELT request failed after retries.")
 
-
-# --------------------------------------------------
-# STABLE RECORD IDENTIFIERS
-# --------------------------------------------------
 
 def stable_id(prefix, value):
     digest = hashlib.sha256(
         value.encode("utf-8")
     ).hexdigest()[:24]
-
     return f"{prefix}-{digest}"
 
 
-# --------------------------------------------------
-# SIGHTING NORMALIZATION
-# --------------------------------------------------
-
 def format_display_date(date_string):
     try:
-        dt = datetime.strptime(
-            date_string[:10],
-            "%Y-%m-%d"
-        )
-
-        return dt.strftime(
-            "%b %d, %Y"
-        ).replace(" 0", " ")
-
+        dt = datetime.strptime(date_string[:10], "%Y-%m-%d")
+        return dt.strftime("%b %d, %Y").replace(" 0", " ")
     except (ValueError, TypeError):
         return "Date unknown"
+
+
+def classify_date_layer(date_value):
+    if date_value and len(date_value) >= 4 and date_value[:4].isdigit():
+        year = int(date_value[:4])
+        if year < 1990:
+            return "era_pre_1990"
+        if year < 2020:
+            return "era_1990_2019"
+        if year < 2026:
+            return "era_2020_2025"
+        return "era_2026"
+    return "era_pre_1990"
 
 
 def normalize_item(item):
@@ -194,27 +178,13 @@ def normalize_item(item):
     item = dict(item)
 
     if not item.get("id"):
-        canonical = json.dumps(
-            item,
-            ensure_ascii=False,
-            sort_keys=True
-        )
-
-        item["id"] = stable_id(
-            "item",
-            canonical
-        )
+        canonical = json.dumps(item, ensure_ascii=False, sort_keys=True)
+        item["id"] = stable_id("item", canonical)
 
     uid = str(item["id"])
+    date_value = str(item.get("date") or "").strip()
 
-    date_value = str(
-        item.get("date") or ""
-    ).strip()
-
-    if not re.fullmatch(
-        r"\d{4}-\d{2}-\d{2}",
-        date_value
-    ):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_value):
         date_value = ""
 
     if date_value:
@@ -222,9 +192,8 @@ def normalize_item(item):
     else:
         item.pop("date", None)
 
-    item["date_precision"] = (
-        item.get("date_precision") or "unknown"
-    )
+    item["date_precision"] = item.get("date_precision") or "unknown"
+    item["date_layer"] = classify_date_layer(date_value)
 
     if not item.get("date_display"):
         item["date_display"] = (
@@ -235,26 +204,15 @@ def normalize_item(item):
 
     if not item.get("sort_key"):
         sort_date = date_value or "0000-00-00"
-
-        item["sort_key"] = (
-            f"{sort_date}|{item['date_precision']}|{uid}"
-        )
+        item["sort_key"] = f"{sort_date}|{item['date_precision']}|{uid}"
 
     return item
 
 
-# --------------------------------------------------
-# DEDUPLICATION SYSTEM
-# --------------------------------------------------
-
 def load_ignored_ids():
     data = load_json(IGNORED_FILE, [])
-
     if not isinstance(data, list):
-        raise ValueError(
-            "ignored_ids.json must contain a list"
-        )
-
+        raise ValueError("ignored_ids.json must contain a list")
     return {str(x).strip() for x in data if str(x).strip()}
 
 
@@ -271,11 +229,7 @@ def _parse_iso_date(date_str):
 
 
 def _is_generic_url(url):
-    if not url:
-        return True
-    if url in GENERIC_URLS:
-        return True
-    if url.lower().endswith(".pdf"):
+    if not url or url in GENERIC_URLS or url.lower().endswith(".pdf"):
         return True
     return False
 
@@ -292,22 +246,16 @@ def _is_same_event(a, b):
     except (TypeError, ValueError):
         return False
 
-    # ~35 km proximity threshold
     if math.hypot(lat_a - lat_b, lon_a - lon_b) > 0.35:
         return False
 
-    wa = _tokenize_text(
-        f"{a.get('summary', '')} {a.get('place', '')}"
-    )
-    wb = _tokenize_text(
-        f"{b.get('summary', '')} {b.get('place', '')}"
-    )
+    wa = _tokenize_text(f"{a.get('summary', '')} {a.get('place', '')}")
+    wb = _tokenize_text(f"{b.get('summary', '')} {b.get('place', '')}")
     if not wa or not wb:
         return False
 
     common = wa & wb
     similarity = len(common) / min(len(wa), len(wb))
-
     return len(common) >= 2 and similarity >= 0.40
 
 
@@ -320,11 +268,7 @@ def _record_priority(item):
 
 
 def dedupe_sightings(items, ignored_ids):
-    sorted_items = sorted(
-        items,
-        key=_record_priority,
-        reverse=True
-    )
+    sorted_items = sorted(items, key=_record_priority, reverse=True)
 
     kept = []
     seen_ids = set()
@@ -345,7 +289,6 @@ def dedupe_sightings(items, ignored_ids):
         if uid in seen_ids:
             continue
 
-        # Always keep custom user reports even if close to another report
         if not uid.startswith("uwm-custom-"):
             if not _is_generic_url(url) and url in seen_urls:
                 removed_url += 1
@@ -365,13 +308,8 @@ def dedupe_sightings(items, ignored_ids):
         f"{removed_url} duplicate-URL, "
         f"{removed_similar} similar-event records."
     )
-
     return kept
 
-
-# --------------------------------------------------
-# UAP AMERICA SOURCE
-# --------------------------------------------------
 
 def pull_uap_america():
     try:
@@ -379,165 +317,74 @@ def pull_uap_america():
         data = json.loads(raw)
 
         if not isinstance(data, dict):
-            raise ValueError(
-                "Invalid UAP America response"
-            )
+            raise ValueError("Invalid UAP America response")
 
         records = data.get("items")
-
         if not isinstance(records, list):
-            raise ValueError(
-                "UAP America items list missing"
-            )
+            raise ValueError("UAP America items list missing")
 
-        items = []
-
-        for record in records:
-            if isinstance(record, dict):
-                items.append(
-                    normalize_item(record)
-                )
-
-        print(
-            f"UAP America: Retrieved {len(items)} records."
-        )
-
+        items = [normalize_item(r) for r in records if isinstance(r, dict)]
+        dates = [
+            str(x.get("date") or "")
+            for x in items
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(x.get("date") or ""))
+        ]
+        max_date = max(dates) if dates else "none"
+        print(f"UAP America: Retrieved {len(items)} records (latest date: {max_date}).")
         return items
 
     except Exception as e:
-        print(
-            f"UAP America fetch skipped: {e}"
-        )
-
+        print(f"UAP America fetch skipped: {e}")
         return None
 
 
-# --------------------------------------------------
-# UFO / UAP NEWS RELEVANCE FILTER
-# --------------------------------------------------
-
 def is_relevant_news(article):
-
     if not isinstance(article, dict):
         return False
 
-    title = str(
-        article.get("title") or ""
-    ).strip().lower()
-
-    source_url = str(
-        article.get("source_url") or ""
-    ).strip().lower()
-
+    title = str(article.get("title") or "").strip().lower()
+    source_url = str(article.get("source_url") or "").strip().lower()
     text = f"{title} {source_url}"
 
     if not title:
         return False
 
-    metaphor_patterns = [
-        r"\blike a ufo\b",
-        r"\blooks like a ufo\b",
-        r"\bkuin ufo\b",
-        r"\bas a ufo\b"
-    ]
-
-    for pattern in metaphor_patterns:
+    for pattern in [r"\blike a ufo\b", r"\blooks like a ufo\b", r"\bkuin ufo\b", r"\bas a ufo\b"]:
         if re.search(pattern, text):
             return False
 
     direct_patterns = [
-        r"\bufo\b",
-        r"\buap\b",
-        r"\bunidentified flying object\b",
-        r"\bunidentified aerial phenomenon\b",
-        r"\bunidentified anomalous phenomenon\b",
-        r"\bflying saucer\b",
-        r"\bovni\b",
-        r"\bovnis\b",
-        r"\bavvistamento ufo\b",
-        r"\bavistamiento ovni\b"
+        r"\bufo\b", r"\buap\b", r"\bunidentified flying object\b",
+        r"\bunidentified aerial phenomenon\b", r"\bunidentified anomalous phenomenon\b",
+        r"\bflying saucer\b", r"\bovni\b", r"\bovnis\b",
+        r"\bavvistamento ufo\b", r"\bavistamiento ovni\b"
     ]
-
-    has_direct_term = any(
-        re.search(pattern, text)
-        for pattern in direct_patterns
-    )
+    has_direct_term = any(re.search(p, text) for p in direct_patterns)
 
     context_patterns = [
-        r"\bsighting",
-        r"\bsighted\b",
-        r"\bseen\b",
-        r"\bspotted\b",
-        r"\breported\b",
-        r"\breport\b",
-        r"\bencounter",
-        r"\binvestigat",
-        r"\bobject",
-        r"\bcraft\b",
-        r"\blights\b",
-        r"\bphenomen",
-        r"\bincident\b",
-        r"\btestimony\b",
-        r"\bwitness",
-        r"\bvideo\b",
-        r"\bfootage\b",
-        r"\bmilitary\b",
-        r"\bpilot\b",
-        r"\bgovernment\b",
-        r"\bcongress\b",
-        r"\bhearing\b",
-        r"\bdisclosure\b",
-        r"\bavistamiento",
-        r"\bavvistamento",
-        r"\bosservazione",
-        r"\bobservacion",
-        r"\bobservação"
+        r"\bsighting", r"\bsighted\b", r"\bseen\b", r"\bspotted\b",
+        r"\breported\b", r"\breport\b", r"\bencounter", r"\binvestigat",
+        r"\bobject", r"\bcraft\b", r"\blights\b", r"\bphenomen",
+        r"\bincident\b", r"\btestimony\b", r"\bwitness", r"\bvideo\b",
+        r"\bfootage\b", r"\bmilitary\b", r"\bpilot\b", r"\bgovernment\b",
+        r"\bcongress\b", r"\bhearing\b", r"\bdisclosure\b",
+        r"\bavistamiento", r"\bavvistamento", r"\bosservazione",
+        r"\bobservacion", r"\bobservação"
     ]
-
-    has_context = any(
-        re.search(pattern, text)
-        for pattern in context_patterns
-    )
+    has_context = any(re.search(p, text) for p in context_patterns)
 
     if has_direct_term and has_context:
         return True
 
-    triangle_patterns = [
-        r"\btriangle\b",
-        r"\btriangular\b"
-    ]
-
-    sighting_patterns = [
-        r"\bsighting",
-        r"\breported\b",
-        r"\bobject",
-        r"\bcraft\b",
-        r"\blights\b",
-        r"\bwitness"
-    ]
-
-    has_triangle = any(
-        re.search(pattern, text)
-        for pattern in triangle_patterns
-    )
-
+    has_triangle = any(re.search(p, text) for p in [r"\btriangle\b", r"\btriangular\b"])
     has_triangle_context = any(
-        re.search(pattern, text)
-        for pattern in sighting_patterns
+        re.search(p, text)
+        for p in [r"\bsighting", r"\breported\b", r"\bobject", r"\bcraft\b", r"\blights\b", r"\bwitness"]
     )
+    return has_triangle and has_triangle_context
 
-    if has_triangle and has_triangle_context:
-        return True
-
-    return False
-
-
-# --------------------------------------------------
-# GDELT NEWS SOURCE
-# --------------------------------------------------
 
 def pull_gdelt_news():
-
     params = {
         "query": GDELT_QUERY,
         "mode": "ArtList",
@@ -546,82 +393,45 @@ def pull_gdelt_news():
         "maxrecords": 50,
         "sort": "DateDesc"
     }
-
-    url = (
-        GDELT_DOC_URL
-        + "?"
-        + urllib.parse.urlencode(params)
-    )
+    url = GDELT_DOC_URL + "?" + urllib.parse.urlencode(params)
 
     try:
-        raw = fetch_url_with_retry(
-            url,
-            timeout=30,
-            attempts=3
-        )
-
+        raw = fetch_url_with_retry(url, timeout=30, attempts=3)
         data = json.loads(raw)
 
         if not isinstance(data, dict):
-            raise ValueError(
-                "Invalid GDELT response"
-            )
+            raise ValueError("Invalid GDELT response")
 
         articles_data = data.get("articles")
-
         if not isinstance(articles_data, list):
-            raise ValueError(
-                "GDELT articles list missing"
-            )
+            raise ValueError("GDELT articles list missing")
 
         articles = []
         rejected = 0
-
         collected_at = utc_now().isoformat()
 
         for article in articles_data:
-
             if not isinstance(article, dict):
                 continue
 
-            title = str(
-                article.get("title") or ""
-            ).strip()
-
-            source_url = str(
-                article.get("url") or ""
-            ).strip()
+            title = str(article.get("title") or "").strip()
+            source_url = str(article.get("url") or "").strip()
 
             if not title or not source_url:
                 rejected += 1
                 continue
 
             parsed_url = urlparse(source_url)
-
-            if parsed_url.scheme not in ("http", "https"):
+            if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
                 rejected += 1
                 continue
 
-            if not parsed_url.netloc:
+            if not is_relevant_news({"title": title, "source_url": source_url}):
                 rejected += 1
                 continue
-
-            candidate = {
-                "title": title,
-                "source_url": source_url
-            }
-
-            if not is_relevant_news(candidate):
-                rejected += 1
-                continue
-
-            uid = stable_id(
-                "gdelt-news",
-                source_url
-            )
 
             articles.append({
-                "id": uid,
+                "id": stable_id("gdelt-news", source_url),
                 "title": title,
                 "source_url": source_url,
                 "source_name": article.get("domain"),
@@ -633,144 +443,126 @@ def pull_gdelt_news():
                 "map_location_verified": False
             })
 
-        print(
-            f"GDELT: Retrieved {len(articles)} relevant news articles."
-        )
-
-        print(
-            f"GDELT: Rejected {rejected} irrelevant or invalid articles."
-        )
-
+        print(f"GDELT: Retrieved {len(articles)} relevant news articles.")
+        print(f"GDELT: Rejected {rejected} irrelevant or invalid articles.")
         return articles
 
     except Exception as e:
-        print(
-            f"GDELT news fetch error: {e}"
-        )
-
+        print(f"GDELT news fetch error: {e}")
         return None
 
 
-# --------------------------------------------------
-# EXISTING ARCHIVE VALIDATION
-# --------------------------------------------------
-
 def load_existing_sightings():
-
-    data = load_json(
-        ARCHIVE_FILE,
-        {"items": []}
-    )
-
-    if not isinstance(data, dict):
-        raise ValueError(
-            "sightings.json must contain an object"
-        )
-
-    items = data.get("items")
-
-    if not isinstance(items, list):
-        raise ValueError(
-            "sightings.json items must be a list"
-        )
-
-    return items
+    data = load_json(ARCHIVE_FILE, {"items": []})
+    if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        raise ValueError("sightings.json must contain an object with items list")
+    return data["items"]
 
 
 def load_custom_reports():
-
-    data = load_json(
-        CUSTOM_FILE,
-        []
-    )
-
+    data = load_json(CUSTOM_FILE, [])
     if not isinstance(data, list):
-        raise ValueError(
-            "custom_reports.json must contain a list"
-        )
-
+        raise ValueError("custom_reports.json must contain a list")
     return data
 
 
 def load_existing_news():
+    data = load_json(GDELT_NEWS_FILE, {"articles": []})
+    if not isinstance(data, dict) or not isinstance(data.get("articles"), list):
+        raise ValueError("gdelt_news.json must contain an object with articles list")
+    return data["articles"]
 
-    data = load_json(
-        GDELT_NEWS_FILE,
-        {"articles": []}
+
+def export_map_layers(all_items):
+    updated = today_string()
+    grouped = {
+        "era_pre_1990": [],
+        "era_1990_2019": [],
+        "era_2020_2025": [],
+        "era_2026": [],
+    }
+
+    for item in all_items:
+        layer = item.get("date_layer") or classify_date_layer(str(item.get("date") or ""))
+        grouped.setdefault(layer, []).append(item)
+
+    recent_items = all_items[:INITIAL_LIMIT]
+
+    save_json(
+        os.path.join(LAYERS_DIR, "recent_500.json"),
+        {
+            "updated": updated,
+            "layer": "recent_500",
+            "count": len(recent_items),
+            "items": recent_items,
+        },
     )
 
-    if not isinstance(data, dict):
-        raise ValueError(
-            "gdelt_news.json must contain an object"
+    manifest_layers = {
+        "recent_500": {
+            "file": "layers/recent_500.json",
+            "count": len(recent_items),
+            "default_on": True,
+        }
+    }
+
+    for layer_name, records in grouped.items():
+        filename = f"{layer_name}.json"
+        save_json(
+            os.path.join(LAYERS_DIR, filename),
+            {
+                "updated": updated,
+                "layer": layer_name,
+                "count": len(records),
+                "items": records,
+            },
         )
+        manifest_layers[layer_name] = {
+            "file": f"layers/{filename}",
+            "count": len(records),
+            "default_on": False,
+        }
 
-    articles = data.get("articles")
+    save_json(
+        os.path.join(LAYERS_DIR, "manifest.json"),
+        {
+            "updated": updated,
+            "total_count": len(all_items),
+            "layers": manifest_layers,
+        },
+    )
+    print(f"Exported map layers to {LAYERS_DIR}/ (recent_500={len(recent_items)}).")
 
-    if not isinstance(articles, list):
-        raise ValueError(
-            "gdelt_news.json articles must be a list"
-        )
-
-    return articles
-
-
-# --------------------------------------------------
-# MAIN ARCHIVER
-# --------------------------------------------------
 
 def main():
-
-    # Load all existing files before writing anything.
     existing_items = load_existing_sightings()
     custom_items = load_custom_reports()
     existing_news = load_existing_news()
     ignored_ids = load_ignored_ids()
 
-    print(
-        f"Loaded {len(ignored_ids)} ignored IDs."
-    )
+    print(f"Loaded {len(ignored_ids)} ignored IDs.")
 
-    # Merge existing sightings.
     merged = {}
-
     for item in existing_items:
-
         normalized = normalize_item(item)
-
         merged[str(normalized["id"])] = normalized
 
-    print(
-        f"Existing archive: {len(merged)} records."
-    )
+    print(f"Existing archive: {len(merged)} records.")
 
-    # Update from UAP America.
     uap_items = pull_uap_america()
-
     if uap_items is not None:
-
         for item in uap_items:
-
             merged[str(item["id"])] = item
 
-    # Preserve custom user reports.
     for item in custom_items:
-
         normalized = normalize_item(item)
-
         merged[str(normalized["id"])] = normalized
 
-    # Permanently deduplicate & apply ignored_ids blocklist.
-    cleaned_items = dedupe_sightings(
-        list(merged.values()),
-        ignored_ids
-    )
+    cleaned_items = dedupe_sightings(list(merged.values()), ignored_ids)
 
-    # Build sightings archive.
     all_items = sorted(
         cleaned_items,
-        key=lambda x: str(
-            x.get("sort_key", "")
-        ),
+        key=lambda x: str(x.get("sort_key", "")),
         reverse=True
     )
 
@@ -787,51 +579,26 @@ def main():
         "items": all_items
     }
 
-    save_json(
-        ARCHIVE_FILE,
-        output
-    )
+    save_json(ARCHIVE_FILE, output)
+    print(f"Saved {len(all_items)} total archived sightings.")
 
-    print(
-        f"Saved {len(all_items)} total archived sightings."
-    )
-
-    # --------------------------------------------------
-    # MERGE AND CLEAN GDELT NEWS
-    # --------------------------------------------------
+    export_map_layers(all_items)
 
     news_merged = {}
-
     for article in existing_news:
+        if isinstance(article, dict) and article.get("id") and is_relevant_news(article):
+            news_merged[str(article["id"])] = article
 
-        if not isinstance(article, dict):
-            continue
-
-        if not article.get("id"):
-            continue
-
-        if not is_relevant_news(article):
-            continue
-
-        news_merged[str(article["id"])] = article
-
-    print(
-        f"Existing relevant news: {len(news_merged)} articles."
-    )
+    print(f"Existing relevant news: {len(news_merged)} articles.")
 
     new_articles = pull_gdelt_news()
-
     if new_articles is not None:
-
         for article in new_articles:
-
             news_merged[str(article["id"])] = article
 
     all_news = sorted(
         news_merged.values(),
-        key=lambda x: str(
-            x.get("gdelt_seen_at") or ""
-        ),
+        key=lambda x: str(x.get("gdelt_seen_at") or ""),
         reverse=True
     )
 
@@ -841,14 +608,8 @@ def main():
         "articles": all_news
     }
 
-    save_json(
-        GDELT_NEWS_FILE,
-        news_output
-    )
-
-    print(
-        f"Saved {len(all_news)} total relevant GDELT news articles."
-    )
+    save_json(GDELT_NEWS_FILE, news_output)
+    print(f"Saved {len(all_news)} total relevant GDELT news articles.")
 
 
 if __name__ == "__main__":
