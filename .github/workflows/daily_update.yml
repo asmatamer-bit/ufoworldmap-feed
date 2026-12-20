@@ -1,6 +1,6 @@
 name: Daily Sightings Update
 
-on:
+"on":
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
@@ -43,4 +43,3 @@ jobs:
             git commit -m "Auto-update sightings, news, and map layers" &&
             git push
           )
-
