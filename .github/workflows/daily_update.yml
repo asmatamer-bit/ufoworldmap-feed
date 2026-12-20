@@ -41,5 +41,5 @@ jobs:
 
           git diff --staged --quiet || (
             git commit -m "Auto-update sightings, news, and map layers" &&
-            git push
+            git push 
           )
