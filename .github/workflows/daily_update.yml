@@ -1,21 +1,45 @@
 name: Daily Sightings Update
-Copy path
+
 on:
-Copy path
-schedule:
-Copy path
-0:1 key
-Copy path
-workflow_dispatch: null
-Copy path
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
 permissions:
-Copy path
-contents: write
-Copy path
+  contents: write
+
 jobs:
-Copy path
-update-feed:
-Copy path
-runs-on: ubuntu-latest
-Copy path
-steps:4 items
+  update-feed:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run sighting and news archiver
+        run: python fetch_sightings.py
+
+      - name: Commit and push updated archives
+        run: |
+          git config user.name "UFOWorldMap Bot"
+          git config user.email "bot@ufoworldmap.com"
+
+          git add sightings.json gdelt_news.json
+
+          if [ -f geocode_cache.json ]; then
+            git add geocode_cache.json
+          fi
+
+          if [ -d layers ]; then
+            git add layers/
+          fi
+
+          git diff --staged --quiet || (
+            git commit -m "Auto-update sightings, news, and map layers" &&
+            git push
+          )
