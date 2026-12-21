@@ -1,8 +1,68 @@
 {
   "updated": "2026-12-21",
-  "count": 441,
+  "count": 440,
   "countries": 47,
   "items": [
+    {
+      "id": "20261220-UKEU-01",
+      "date": "2026-12-20",
+      "date_precision": "day",
+      "date_display": "Dec 20, 2026",
+      "sort_key": "2026-12-20|day|20261220-UKEU-01",
+      "place": "Tweede Exloermond, Drenthe",
+      "region": "Netherlands",
+      "country": "Netherlands",
+      "lat": 52.9783,
+      "lon": 6.8847,
+      "category": "UFO",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "A witness reported a roughly 2-3 m sphere with a tube-like fitting beneath it, resembling a weather balloon, drifting north-east for about five minutes with no balloon registration found; unverified civilian report, balloon explanation not ruled out.",
+      "source_name": "UFO Meldpunt Nederland",
+      "source_url": "https://ufomeldpunt.nl/melding/21526-ziet-er-uit-als-weerballon-maar-nergens-geregistreerd",
+      "desk": "UKEU",
+      "date_layer": "era_2026"
+    },
+    {
+      "id": "20261220-APAC-01",
+      "date": "2026-12-20",
+      "date_precision": "day",
+      "date_display": "Dec 20, 2026",
+      "sort_key": "2026-12-20|day|20261220-APAC-01",
+      "place": "Gwanghwamun (Gyeongbokgung area), Seoul",
+      "region": "South Korea",
+      "country": "South Korea",
+      "lat": 37.5716,
+      "lon": 126.9769,
+      "category": "UFO",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "A 46-second video posted on X by @IUSmiling and presented at 4x speed carries a camera timestamp of about 06:56 to 06:59 on Dec 20, 2026, and is captioned as a UFO seen in the sky over Gwanghwamun by Gyeongbokgung Palace in Seoul; it is a single social-media source with no named witness or independent corroboration.",
+      "source_name": "X (@IUSmiling)",
+      "source_url": "https://x.com/IUSmiling/status/2134482571744715170",
+      "desk": "APAC",
+      "date_layer": "era_2026"
+    },
+    {
+      "id": "20261219-UKEU-04",
+      "date": "2026-12-19",
+      "date_precision": "day",
+      "date_display": "Dec 19, 2026",
+      "sort_key": "2026-12-19|day|20261219-UKEU-04",
+      "place": "Helmond, Noord-Brabant",
+      "region": "Netherlands",
+      "country": "Netherlands",
+      "lat": 51.4793,
+      "lon": 5.6611,
+      "category": "UFO",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "A witness reported two star-sized lights moving together from east to north for about 26 seconds, briefly brightening before vanishing behind cloud; unverified civilian report, no official check.",
+      "source_name": "UFO Meldpunt Nederland",
+      "source_url": "https://ufomeldpunt.nl/melding/21522-twee-lichtpunten-die-zich-als-duo-verplaatsen",
+      "desk": "UKEU",
+      "date_layer": "era_2026"
+    },
     {
       "id": "20261219-UKEU-03",
       "date": "2026-12-19",
@@ -64,6 +124,26 @@
       "date_layer": "era_2026"
     },
     {
+      "id": "20261219-LATAM-01",
+      "date": "2026-12-19",
+      "date_precision": "day",
+      "date_display": "Dec 19, 2026",
+      "sort_key": "2026-12-19|day|20261219-LATAM-01",
+      "place": "Popocatépetl (Puebla / State of Mexico)",
+      "region": "Mexico",
+      "country": "Mexico",
+      "lat": 19.0225,
+      "lon": -98.6278,
+      "category": "UFO",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "A 16-second volcano-monitoring camera clip shared on Dec 19 shows a bright point moving fast behind a fumarole just after a night explosion; commenters suggest a drone, bird, insect or incandescent fragment, and the camera operator and exact timestamp are not confirmed.",
+      "source_name": "NLD TV (nuevolaredo.tv)",
+      "source_url": "https://nuevolaredo.tv/captan-supuesto-ovni-tras-explosion-nocturna-en-el-popocatepetl-video/",
+      "desk": "LATAM",
+      "date_layer": "era_2026"
+    },
+    {
       "id": "20261219-APAC-01",
       "date": "2026-12-19",
       "date_precision": "day",
@@ -104,6 +184,46 @@
       "date_layer": "era_2026"
     },
     {
+      "id": "20261218-UKEU-04",
+      "date": "2026-12-18",
+      "date_precision": "day",
+      "date_display": "Dec 18, 2026",
+      "sort_key": "2026-12-18|day|20261218-UKEU-04",
+      "place": "Lelystad, Flevoland",
+      "region": "Netherlands",
+      "country": "Netherlands",
+      "lat": 52.5185,
+      "lon": 5.4714,
+      "category": "UFO",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "A witness reported a red elongated oval object that vanished without trace after about half an hour; unverified civilian report with a photo, no official check.",
+      "source_name": "UFO Meldpunt Nederland",
+      "source_url": "https://ufomeldpunt.nl/melding/21519-rood-gekleurd-langwerpig-ovaal-object-dat-na-een-halfuur-spoorloos-was",
+      "desk": "UKEU",
+      "date_layer": "era_2026"
+    },
+    {
+      "id": "20261218-UKEU-03",
+      "date": "2026-12-18",
+      "date_precision": "day",
+      "date_display": "Dec 18, 2026",
+      "sort_key": "2026-12-18|day|20261218-UKEU-03",
+      "place": "Heteren, Gelderland",
+      "region": "Netherlands",
+      "country": "Netherlands",
+      "lat": 51.9635,
+      "lon": 5.7497,
+      "category": "UFO",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "A witness reported two bright light-balls circling each other for about 10 seconds and moving north, apparently over the Arnhem area; unverified civilian report with no official check.",
+      "source_name": "UFO Meldpunt Nederland",
+      "source_url": "https://ufomeldpunt.nl/melding/21524-2-om-elkaar-draaiende-lichtbollen",
+      "desk": "UKEU",
+      "date_layer": "era_2026"
+    },
+    {
       "id": "20261218-UKEU-01",
       "date": "2026-12-18",
       "date_precision": "day",
@@ -121,6 +241,26 @@
       "source_name": "UFO Meldpunt Nederland (#21517)",
       "source_url": "https://ufomeldpunt.nl/melding/21517-lichtbollen",
       "desk": "UKEU",
+      "date_layer": "era_2026"
+    },
+    {
+      "id": "20261218-LATAM-01",
+      "date": "2026-12-18",
+      "date_precision": "day",
+      "date_display": "Dec 18, 2026",
+      "sort_key": "2026-12-18|day|20261218-LATAM-01",
+      "place": "Ciudad Juárez, Chihuahua",
+      "region": "Mexico",
+      "country": "Mexico",
+      "lat": 31.6904,
+      "lon": -106.4245,
+      "category": "UFO",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "A Maussan Televisión upload says its own research team filmed luminous beings in daylight on Dec 18 near the cliffs of Ciudad Juárez; this is an unverified claim from the channel with no raw clip, time or independent corroboration.",
+      "source_name": "Maussan Televisión (YouTube)",
+      "source_url": "https://www.youtube.com/watch?v=VNVBot52PA4",
+      "desk": "LATAM",
       "date_layer": "era_2026"
     },
     {
@@ -817,10 +957,10 @@
       "summary": "Luminous stationary orb observed moving silently across the Bosphorus skyline before ascending vertically.",
       "source_name": "UFO World Direct Report",
       "source_url": "https://ufoworldmap.com/report/",
-      "date_precision": "unknown",
+      "date_precision": "inferred",
       "date_layer": "era_2026",
       "date_display": "Dec 7, 2026",
-      "sort_key": "2026-12-07|unknown|uwm-custom-001"
+      "sort_key": "2026-12-07|inferred|uwm-custom-001"
     },
     {
       "id": "20261207-USA-01",
@@ -4501,6 +4641,7 @@
     },
     {
       "id": "20261100-USA-01",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-USA-01",
@@ -4516,10 +4657,11 @@
       "source_name": "The Watchdog",
       "source_url": "https://www.thewatchdog.ca/conservative-mp-shares-video-of-close-encounter-with-a-strange-sphere-in-the-sky-above-alberta/",
       "desk": "USA",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-16",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-16",
@@ -4535,10 +4677,11 @@
       "source_name": "UFO Meldpunt Nederland (melding 21470)",
       "source_url": "https://ufomeldpunt.nl/melding/21470",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-15",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-15",
@@ -4554,10 +4697,11 @@
       "source_name": "Warrington Guardian",
       "source_url": "https://www.warringtonguardian.co.uk/news/26758364.ufos-spotted-warrington/",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-14",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-14",
@@ -4573,10 +4717,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-13",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-13",
@@ -4592,10 +4737,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-12",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-12",
@@ -4611,10 +4757,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-11",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-11",
@@ -4630,10 +4777,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-10",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-10",
@@ -4649,10 +4797,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-09",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-09",
@@ -4668,10 +4817,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-08",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-08",
@@ -4687,10 +4837,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-07",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-07",
@@ -4706,10 +4857,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-06",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-06",
@@ -4725,10 +4877,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-05",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-05",
@@ -4744,10 +4897,11 @@
       "source_name": "Diario de Avisos",
       "source_url": "https://diariodeavisos.elespanol.com/2026/11/misteriosas-luces-la-palma-garachico-insolito/",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-04",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-04",
@@ -4763,10 +4917,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-03",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-03",
@@ -4782,10 +4937,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-02",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-02",
@@ -4801,10 +4957,11 @@
       "source_name": "Goslarsche Zeitung",
       "source_url": "https://www.goslarsche.de/lokales/mysterioese-lichter-gestuet-bad-harzburg-advent-784459.html",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-UKEU-01",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-UKEU-01",
@@ -4820,10 +4977,11 @@
       "source_name": "GEP / ufo-db.com",
       "source_url": "https://www.ufo-db.com/WfrmSichtungListe.aspx",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-LATAM-04",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-LATAM-04",
@@ -4839,10 +4997,11 @@
       "source_name": "SEFAA (DGAC Chile)",
       "source_url": "https://sefaa.dgac.gob.cl/wp-content/uploads/2026/12/CASO-N°2313-18112026.pdf",
       "desk": "LATAM",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-LATAM-03",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-LATAM-03",
@@ -4858,10 +5017,11 @@
       "source_name": "SEFAA (DGAC Chile)",
       "source_url": "https://sefaa.dgac.gob.cl/wp-content/uploads/2026/12/CASO-N°2306-02112026.pdf",
       "desk": "LATAM",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-LATAM-02",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-LATAM-02",
@@ -4877,10 +5037,11 @@
       "source_name": "NoticiasNet (Viedma)",
       "source_url": "https://www.noticiasnet.com.ar/noticias/2026/11/22/236067-misterio-en-el-cielo-grabaron-nuevas-luces-sin-explicacion-cientifica",
       "desk": "LATAM",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261100-LATAM-01",
+      "date": "2026-11-01",
       "date_precision": "month",
       "date_display": "Nov 2026",
       "sort_key": "2026-11-01|month|20261100-LATAM-01",
@@ -4896,7 +5057,7 @@
       "source_name": "Azteca Morelos (TV Azteca)",
       "source_url": "https://www.aztecamorelos.com/viral-y-tendencia/ovnis-sobre-puebla-misteriosas-luces-sorprenden-a-habitantes/",
       "desk": "LATAM",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261101-UKEU-02",
@@ -5659,6 +5820,7 @@
     },
     {
       "id": "20261000-UKEU-02",
+      "date": "2026-10-01",
       "date_precision": "month",
       "date_display": "Oct 2026",
       "sort_key": "2026-10-01|month|20261000-UKEU-02",
@@ -5674,10 +5836,11 @@
       "source_name": "IBTimes UK",
       "source_url": "https://www.ibtimes.co.uk/veteran-commercial-pilot-27-years-films-flashing-ufo-orbs-insisting-it-didnt-make-any-sense-1831347",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261000-UKEU-01",
+      "date": "2026-10-01",
       "date_precision": "month",
       "date_display": "Oct 2026",
       "sort_key": "2026-10-01|month|20261000-UKEU-01",
@@ -5693,10 +5856,11 @@
       "source_name": "la Repubblica Bari",
       "source_url": "https://bari.repubblica.it/cronaca/2026/11/26/news/quelle_due_luci_sul_molo_di_bari_e_le_sfere_come_costellazioni_ufo_non_bisogna_credere_ma_capire-425751238/",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261000-LATAM-01",
+      "date": "2026-10-01",
       "date_precision": "month",
       "date_display": "Oct 2026",
       "sort_key": "2026-10-01|month|20261000-LATAM-01",
@@ -5712,7 +5876,7 @@
       "source_name": "SEFAA (DGAC Chile)",
       "source_url": "https://sefaa.dgac.gob.cl/wp-content/uploads/2026/12/CASO-N°2301-28102026.pdf",
       "desk": "LATAM",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20261001-UKEU-01",
@@ -5814,6 +5978,7 @@
     },
     {
       "id": "20260900-UKEU-02",
+      "date": "2026-09-01",
       "date_precision": "month",
       "date_display": "Sep 2026",
       "sort_key": "2026-09-01|month|20260900-UKEU-02",
@@ -5829,7 +5994,7 @@
       "source_name": "RTL Today",
       "source_url": "https://today.rtl.lu/news/luxembourg/government-cannot-confirm-drone-sightings-over-medernach-and-findel-1958724553",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_2026"
     },
     {
       "id": "20260816-LATAM-01",
@@ -6926,6 +7091,7 @@
     },
     {
       "id": "20210400-UKEU-01",
+      "date": "2021-04-01",
       "date_precision": "month",
       "date_display": "Apr 2021",
       "sort_key": "2021-04-01|month|20210400-UKEU-01",
@@ -6941,26 +7107,6 @@
       "source_name": "UAP Files Podcast",
       "source_url": "https://podfollow.com/uap-files-podcast/episode/1979a89b27f39b47479f1de1d24cd1177f7f645c/view",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
-    },
-    {
-      "id": "20210221-USA-BF01",
-      "date": "2021-02-21",
-      "date_precision": "day",
-      "date_display": "Feb 21, 2021",
-      "sort_key": "2021-02-21|day|20210221-USA-BF01",
-      "place": "Clayton, New Mexico",
-      "region": "USA",
-      "country": "USA",
-      "lat": 36.4508,
-      "lon": -103.1848,
-      "category": "UAP",
-      "status": "reported",
-      "status_label": "Reported / Unverified",
-      "summary": "An American Airlines pilot radioed that a long cylindrical object passed fast over the aircraft; the FBI was notified.",
-      "source_name": "Wikipedia list (US sightings) [backfill-2026-12-01]",
-      "source_url": "https://en.wikipedia.org/wiki/List_of_reported_UFO_sightings_in_the_United_States#clayton_nm_2021_02_21",
-      "desk": "USA",
       "date_layer": "era_2020_2025"
     },
     {
@@ -7005,6 +7151,7 @@
     },
     {
       "id": "20180500-UKEU-01",
+      "date": "2018-05-01",
       "date_precision": "month",
       "date_display": "May 2018",
       "sort_key": "2018-05-01|month|20180500-UKEU-01",
@@ -7020,26 +7167,7 @@
       "source_name": "Daily Star",
       "source_url": "https://www.dailystar.co.uk/news/weird-news/alien-news-electric-cloud-ufo-17143158",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
-    },
-    {
-      "id": "201802-USA-BF01",
-      "date_precision": "month",
-      "date_display": "Feb 2018",
-      "sort_key": "2018-02-01|month|201802-USA-BF01",
-      "place": "Arizona (en route)",
-      "region": "USA",
-      "country": "USA",
-      "lat": 34.5,
-      "lon": -112.0,
-      "category": "UAP",
-      "status": "explained",
-      "status_label": "Explained",
-      "summary": "Three commercial crews reported an object passing above them over Arizona; the FAA said a high-altitude research balloon was the likely cause.",
-      "source_name": "Wikipedia list (US sightings) [backfill-2026-12-01]",
-      "source_url": "https://en.wikipedia.org/wiki/List_of_reported_UFO_sightings_in_the_United_States#desert_az_2018_02_19",
-      "desk": "USA",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_1990_2019"
     },
     {
       "id": "20160330-LATAM-01",
@@ -7103,6 +7231,7 @@
     },
     {
       "id": "201501-USA-BF01",
+      "date": "2015-01-01",
       "date_precision": "month",
       "date_display": "Jan 2015",
       "sort_key": "2015-01-01|month|201501-USA-BF01",
@@ -7117,46 +7246,6 @@
       "summary": "Navy F/A-18 crews from the USS Theodore Roosevelt recorded infrared video of unidentified objects off the East Coast; the Pentagon confirmed the videos.",
       "source_name": "Wikipedia [backfill-2026-12-01]",
       "source_url": "https://en.wikipedia.org/wiki/Pentagon_UFO_videos",
-      "desk": "USA",
-      "date_layer": "era_pre_1990"
-    },
-    {
-      "id": "20140726-USA-BF01",
-      "date": "2014-07-26",
-      "date_precision": "day",
-      "date_display": "Jul 26, 2014",
-      "sort_key": "2014-07-26|day|20140726-USA-BF01",
-      "place": "North York, Ontario",
-      "region": "Canada",
-      "country": "Canada",
-      "lat": 43.7543,
-      "lon": -79.4491,
-      "category": "UFO",
-      "status": "reported",
-      "status_label": "Reported / Unverified",
-      "summary": "Multiple residents reported and filmed a diagonal string of flashing lights over North York.",
-      "source_name": "Wikipedia (UFO sightings in Canada) [backfill-2026-12-01]",
-      "source_url": "https://en.wikipedia.org/wiki/UFO_sightings_in_Canada#2014,_North_York,_Ontario",
-      "desk": "USA",
-      "date_layer": "era_1990_2019"
-    },
-    {
-      "id": "20140604-USA-BF01",
-      "date": "2014-06-04",
-      "date_precision": "day",
-      "date_display": "Jun 4, 2014",
-      "sort_key": "2014-06-04|day|20140604-USA-BF01",
-      "place": "Kensington, Prince Edward Island",
-      "region": "Canada",
-      "country": "Canada",
-      "lat": 46.4361,
-      "lon": -63.6379,
-      "category": "UFO",
-      "status": "reported",
-      "status_label": "Reported / Unverified",
-      "summary": "A man filmed lights over the Gulf of St. Lawrence for 22 minutes; CBC later presented ordinary alternative explanations.",
-      "source_name": "Wikipedia (UFO sightings in Canada) [backfill-2026-12-01]",
-      "source_url": "https://en.wikipedia.org/wiki/UFO_sightings_in_Canada#2014,_Kensington,_Prince_Edward_Island",
       "desk": "USA",
       "date_layer": "era_1990_2019"
     },
@@ -7362,6 +7451,7 @@
     },
     {
       "id": "19930900-UKEU-01",
+      "date": "1993-09-01",
       "date_precision": "month",
       "date_display": "Sep 1993",
       "sort_key": "1993-09-01|month|19930900-UKEU-01",
@@ -7377,10 +7467,11 @@
       "source_name": "Daily Post",
       "source_url": "https://www.dailypost.co.uk/news/north-wales-news/woman-breaks-33-year-silence-34934481",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_1990_2019"
     },
     {
       "id": "19910400-INTL-01",
+      "date": "1991-04-01",
       "date_precision": "month",
       "date_display": "Apr 1991",
       "sort_key": "1991-04-01|month|19910400-INTL-01",
@@ -7396,30 +7487,11 @@
       "source_name": "UNO Entre Ríos",
       "source_url": "https://www.unoentrerios.com.ar/el-pais/fenomeno-ovni-35-anos-despues-desclasifican-documentos-misterioso-hecho-la-antartida-n10246360.html",
       "desk": "INTL",
-      "date_layer": "era_pre_1990"
-    },
-    {
-      "id": "19901107-USA-BF01",
-      "date": "1990-11-07",
-      "date_precision": "day",
-      "date_display": "Nov 7, 1990",
-      "sort_key": "1990-11-07|day|19901107-USA-BF01",
-      "place": "Montreal, Quebec",
-      "region": "Canada",
-      "country": "Canada",
-      "lat": 45.5032,
-      "lon": -73.5698,
-      "category": "UFO",
-      "status": "corroborated",
-      "status_label": "Corroborated",
-      "summary": "Witnesses, including police and journalists, watched a ring of lights over a downtown hotel for about three hours.",
-      "source_name": "Wikipedia (UFO sightings in Canada) [backfill-2026-12-01]",
-      "source_url": "https://en.wikipedia.org/wiki/UFO_sightings_in_Canada#1990,_Montreal,_Quebec",
-      "desk": "USA",
       "date_layer": "era_1990_2019"
     },
     {
       "id": "19900800-UKEU-01",
+      "date": "1990-08-01",
       "date_precision": "month",
       "date_display": "Aug 1990",
       "sort_key": "1990-08-01|month|19900800-UKEU-01",
@@ -7435,7 +7507,7 @@
       "source_name": "VVIP Times (Mythland)",
       "source_url": "https://vviptimes.com/mythland-calvine-ufo-raf-officer-photo-copy/",
       "desk": "UKEU",
-      "date_layer": "era_pre_1990"
+      "date_layer": "era_1990_2019"
     },
     {
       "id": "19890211-USA-BF01",
@@ -7575,26 +7647,6 @@
       "source_name": "RNZ",
       "source_url": "https://www.rnz.co.nz/news/national/448174/govt-officials-couldn-t-explain-kaikoura-lights-ufo-sightings-documents-show",
       "desk": "APAC",
-      "date_layer": "era_pre_1990"
-    },
-    {
-      "id": "19781026-USA-BF01",
-      "date": "1978-10-26",
-      "date_precision": "day",
-      "date_display": "Oct 26, 1978",
-      "sort_key": "1978-10-26|day|19781026-USA-BF01",
-      "place": "Clarenville, Newfoundland and Labrador",
-      "region": "Canada",
-      "country": "Canada",
-      "lat": 48.168,
-      "lon": -53.9646,
-      "category": "UFO",
-      "status": "corroborated",
-      "status_label": "Corroborated",
-      "summary": "Twelve people and an RCMP constable reported an oval object hovering over the water near Random Island for one to two hours.",
-      "source_name": "Wikipedia (UFO sightings in Canada) [backfill-2026-12-01]",
-      "source_url": "https://en.wikipedia.org/wiki/UFO_sightings_in_Canada#1978,_Clarenville,_Newfoundland_and_Labrador",
-      "desk": "USA",
       "date_layer": "era_pre_1990"
     },
     {
@@ -7838,26 +7890,6 @@
       "date_layer": "era_pre_1990"
     },
     {
-      "id": "19750112-USA-BF01",
-      "date": "1975-01-12",
-      "date_precision": "day",
-      "date_display": "Jan 12, 1975",
-      "sort_key": "1975-01-12|day|19750112-USA-BF01",
-      "place": "North Bergen, New Jersey",
-      "region": "USA",
-      "country": "USA",
-      "lat": 40.8043,
-      "lon": -74.0121,
-      "category": "UFO",
-      "status": "reported",
-      "status_label": "Reported / Unverified",
-      "summary": "Local media reported claims of a craft and small figures in North Hudson Park near the Stonehenge apartments.",
-      "source_name": "Wikipedia list (US sightings) [backfill-2026-12-01]",
-      "source_url": "https://en.wikipedia.org/wiki/List_of_reported_UFO_sightings_in_the_United_States#stonehenge_incident",
-      "desk": "USA",
-      "date_layer": "era_pre_1990"
-    },
-    {
       "id": "19740901-USA-BF01",
       "date": "1974-09-01",
       "date_precision": "day",
@@ -7934,26 +7966,6 @@
       "summary": "Jimmy Carter filed a report of a bright, changing light in the sky; investigators have suggested Venus or a balloon.",
       "source_name": "Wikipedia [backfill-2026-12-01]",
       "source_url": "https://en.wikipedia.org/wiki/Jimmy_Carter_UFO_incident",
-      "desk": "USA",
-      "date_layer": "era_pre_1990"
-    },
-    {
-      "id": "19690101-USA-BF01",
-      "date": "1969-01-01",
-      "date_precision": "day",
-      "date_display": "Jan 1, 1969",
-      "sort_key": "1969-01-01|day|19690101-USA-BF01",
-      "place": "Prince George, British Columbia",
-      "region": "Canada",
-      "country": "Canada",
-      "lat": 53.9129,
-      "lon": -122.7454,
-      "category": "UFO",
-      "status": "reported",
-      "status_label": "Reported / Unverified",
-      "summary": "Three unrelated witnesses reported a round yellow-orange object climbing in the late-afternoon sky.",
-      "source_name": "Wikipedia (UFO sightings in Canada) [backfill-2026-12-01]",
-      "source_url": "https://en.wikipedia.org/wiki/UFO_sightings_in_Canada#1969,_Prince_George,_British_Columbia",
       "desk": "USA",
       "date_layer": "era_pre_1990"
     },
@@ -8139,6 +8151,7 @@
     },
     {
       "id": "1964-USA-BF01",
+      "date": "1964-01-01",
       "date_precision": "year",
       "date_display": "1964",
       "sort_key": "1964-01-01|year|1964-USA-BF01",
@@ -8178,6 +8191,7 @@
     },
     {
       "id": "196005-USA-BF01",
+      "date": "1960-05-01",
       "date_precision": "month",
       "date_display": "May 1960",
       "sort_key": "1960-05-01|month|196005-USA-BF01",
@@ -8737,9 +8751,10 @@
     },
     {
       "id": "00000000-UKEU-01",
-      "date_precision": "unknown",
+      "date": "0000-01-01",
+      "date_precision": "inferred",
       "date_display": "Date unknown",
-      "sort_key": "0000-00-00|unknown|00000000-UKEU-01",
+      "sort_key": "0000-01-01|inferred|00000000-UKEU-01",
       "place": "Almonte, near Doñana National Park, Huelva",
       "region": "Spain",
       "country": "Spain",
