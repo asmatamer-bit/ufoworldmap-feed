@@ -1,8 +1,8 @@
 name: Daily Sightings Update
 
-"on":
+on:
   schedule:
-    - cron: '0 3 * * *'
+    - cron: "15 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -11,35 +11,36 @@ permissions:
 jobs:
   update-feed:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
-      - name: Run sighting and news archiver
+      - name: Run fetch_sightings.py
         run: python fetch_sightings.py
 
-      - name: Commit and push updated archives
+      - name: Validate generated JSON files
         run: |
-          git config user.name "UFOWorldMap Bot"
-          git config user.email "bot@ufoworldmap.com"
+          python -c "import json; [json.load(open(p, encoding='utf-8')) for p in ['sightings.json', 'recent_500.json', 'manifest.json', 'layers/era_pre_1990.json', 'layers/era_1990_2009.json', 'layers/era_2010_2024.json', 'layers/era_2025.json', 'layers/era_2026.json']]"
 
-          git add sightings.json gdelt_news.json
-
-          if [ -f geocode_cache.json ]; then
-            git add geocode_cache.json
+      - name: Commit and push updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sightings.json recent_500.json manifest.json layers/
+          if [ -f gdelt_news.json ]; then
+            git add gdelt_news.json
           fi
-
-          if [ -d layers ]; then
-            git add layers/
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+            exit 0
           fi
-
-          git diff --staged --quiet || (
-            git commit -m "Auto-update sightings, news, and map layers" &&
-            git push 
-          )
+          git commit -m "chore: update sightings feed and era layers ($(date -u +'%Y-%m-%d'))"
+          git pull --rebase --autostash origin HEAD
+          git push
