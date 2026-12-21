@@ -1,4 +1,6 @@
+import csv
 import hashlib
+import io
 import json
 import math
 import os
@@ -20,9 +22,19 @@ IGNORED_FILE = "ignored_ids.json"
 LAYERS_DIR = "layers"
 INITIAL_LIMIT = 500
 
+ERA_FILES = {
+    "era_pre_1990": os.path.join(LAYERS_DIR, "era_pre_1990.json"),
+    "era_1990_2019": os.path.join(LAYERS_DIR, "era_1990_2019.json"),
+    "era_2020_2025": os.path.join(LAYERS_DIR, "era_2020_2025.json"),
+    "era_2026": os.path.join(LAYERS_DIR, "era_2026.json"),
+}
+
 UAP_AMERICA_URL = (
     "https://uapamericatv.com/data/downloads/sightings.json"
 )
+
+# İsteğe bağlı tarihsel kaynaklar (GitHub Actions env: UWM_HISTORICAL_URLS="url1,url2")
+DEFAULT_HISTORICAL_URLS = []
 
 GDELT_DOC_URL = (
     "https://api.gdeltproject.org/api/v2/doc/doc"
@@ -35,7 +47,7 @@ GDELT_QUERY = (
 )
 
 HEADERS = {
-    "User-Agent": "UFOWorldMapBot/4.2 (+https://ufoworldmap.com)"
+    "User-Agent": "UFOWorldMapBot/4.3 (+https://ufoworldmap.com)"
 }
 
 GENERIC_URLS = {
@@ -408,6 +420,71 @@ def pull_uap_america():
         return None
 
 
+def _parse_csv_records(raw_text, source_url):
+    reader = csv.DictReader(io.StringIO(raw_text))
+    records = []
+    for row in reader:
+        lat_raw = row.get("lat") or row.get("latitude")
+        lon_raw = row.get("lon") or row.get("lng") or row.get("longitude")
+        try:
+            lat = float(lat_raw) if lat_raw not in (None, "") else None
+            lon = float(lon_raw) if lon_raw not in (None, "") else None
+        except ValueError:
+            lat, lon = None, None
+        date_val = str(row.get("date") or row.get("datetime") or "")[:10]
+        title_val = str(row.get("title") or row.get("summary") or "").strip()
+        place_val = str(row.get("place") or row.get("city") or "").strip()
+        rid = str(row.get("id") or "").strip() or stable_id("hist", f"{source_url}|{date_val}|{place_val}|{title_val}")
+        records.append({
+            "id": rid,
+            "date": date_val,
+            "place": place_val,
+            "country": str(row.get("country") or "").strip(),
+            "category": str(row.get("category") or row.get("shape") or "UAP").strip(),
+            "status": str(row.get("status") or "reported").strip().lower(),
+            "summary": str(row.get("summary") or title_val).strip(),
+            "lat": lat,
+            "lon": lon,
+            "source_name": str(row.get("source_name") or "Historical Archive").strip(),
+            "source_url": str(row.get("source_url") or source_url).strip(),
+        })
+    return records
+
+
+def pull_historical_sources():
+    env_urls = [
+        u.strip()
+        for u in os.environ.get("UWM_HISTORICAL_URLS", "").split(",")
+        if u.strip()
+    ]
+    urls = DEFAULT_HISTORICAL_URLS + env_urls
+    if not urls:
+        return []
+
+    collected = []
+    for url in urls:
+        try:
+            raw = fetch_url(url, timeout=45)
+            parsed_records = []
+            stripped = raw.lstrip()
+            if stripped.startswith("{"):
+                data = json.loads(raw)
+                raw_items = data.get("items") if isinstance(data, dict) else []
+                parsed_records = [r for r in (raw_items or []) if isinstance(r, dict)]
+            elif stripped.startswith("["):
+                data = json.loads(raw)
+                parsed_records = [r for r in data if isinstance(r, dict)]
+            else:
+                parsed_records = _parse_csv_records(raw, url)
+
+            normed = [normalize_item(r) for r in parsed_records]
+            collected.extend(normed)
+            print(f"Historical source ({url}): Retrieved {len(normed)} records.")
+        except Exception as e:
+            print(f"Historical source skipped ({url}): {e}")
+    return collected
+
+
 def is_relevant_news(article):
     if not isinstance(article, dict):
         return False
@@ -530,6 +607,19 @@ def load_existing_sightings():
     return data["items"]
 
 
+def load_existing_era_layers():
+    persisted = []
+    for layer_name, path in ERA_FILES.items():
+        data = load_json(path, {"items": []})
+        raw_items = data.get("items") if isinstance(data, dict) else (data if isinstance(data, list) else [])
+        for r in raw_items or []:
+            if isinstance(r, dict):
+                item = dict(r)
+                item.setdefault("date_layer", layer_name)
+                persisted.append(item)
+    return persisted
+
+
 def load_custom_reports():
     data = load_json(CUSTOM_FILE, [])
     if not isinstance(data, list):
@@ -578,19 +668,24 @@ def export_map_layers(all_items):
     }
 
     for layer_name, records in grouped.items():
+        records_sorted = sorted(
+            records,
+            key=lambda x: str(x.get("sort_key", "")),
+            reverse=True
+        )
         filename = f"{layer_name}.json"
         save_json(
             os.path.join(LAYERS_DIR, filename),
             {
                 "updated": updated,
                 "layer": layer_name,
-                "count": len(records),
-                "items": records,
+                "count": len(records_sorted),
+                "items": records_sorted,
             },
         )
         manifest_layers[layer_name] = {
             "file": f"layers/{filename}",
-            "count": len(records),
+            "count": len(records_sorted),
             "default_on": False,
         }
 
@@ -607,6 +702,7 @@ def export_map_layers(all_items):
 
 def main():
     existing_items = load_existing_sightings()
+    persisted_era_items = load_existing_era_layers()
     custom_items = load_custom_reports()
     existing_news = load_existing_news()
     ignored_ids = load_ignored_ids()
@@ -614,11 +710,15 @@ def main():
     print(f"Loaded {len(ignored_ids)} ignored IDs.")
 
     merged = {}
-    for item in existing_items:
+    for item in persisted_era_items + existing_items:
         normalized = normalize_item(item)
-        merged[str(normalized["id"])] = normalized
+        uid = str(normalized["id"])
+        if uid in merged:
+            merged[uid] = _merge_missing_fields(merged[uid], normalized)
+        else:
+            merged[uid] = normalized
 
-    print(f"Existing archive: {len(merged)} records.")
+    print(f"Existing archive + era layers: {len(merged)} records.")
 
     uap_items = pull_uap_america()
     if uap_items is not None:
@@ -628,6 +728,14 @@ def main():
                 merged[uid] = _merge_missing_fields(item, merged[uid])
             else:
                 merged[uid] = item
+
+    historical_items = pull_historical_sources()
+    for item in historical_items:
+        uid = str(item["id"])
+        if uid in merged:
+            merged[uid] = _merge_missing_fields(merged[uid], item)
+        else:
+            merged[uid] = item
 
     for item in custom_items:
         normalized = normalize_item(item)
