@@ -1,14 +1,13 @@
+import hashlib
 import json
 import math
 import os
 import re
-import hashlib
 import tempfile
-import urllib.request
-import urllib.parse
-import urllib.error
 import time
-
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
@@ -150,6 +149,28 @@ def stable_id(prefix, value):
     return f"{prefix}-{digest}"
 
 
+def normalize_url(url):
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    try:
+        parsed = urllib.parse.urlparse(raw)
+        scheme = "https" if parsed.scheme in ("http", "https") else parsed.scheme.lower()
+        netloc = parsed.netloc.lower()
+        if netloc.startswith("www."):
+            netloc = netloc[4:]
+        path = parsed.path.rstrip("/")
+        kept_qs = [
+            (k, v)
+            for k, v in urllib.parse.parse_qsl(parsed.query, keep_blank_values=False)
+            if not k.lower().startswith(("utm_", "fbclid", "gclid", "ref", "source"))
+        ]
+        query = urllib.parse.urlencode(kept_qs)
+        return urllib.parse.urlunparse((scheme, netloc, path, "", query, ""))
+    except Exception:
+        return raw.lower().rstrip("/")
+
+
 def format_display_date(date_string):
     try:
         dt = datetime.strptime(date_string[:10], "%Y-%m-%d")
@@ -171,6 +192,31 @@ def classify_date_layer(date_value):
     return "era_pre_1990"
 
 
+def extract_effective_date(item):
+    raw_date = str(item.get("date") or "").strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw_date):
+        return raw_date
+
+    sort_key = str(item.get("sort_key") or "").strip()
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", sort_key)
+    if m:
+        yyyy, mm, dd = m.group(1), m.group(2), m.group(3)
+        if yyyy != "0000":
+            mm_c = mm if re.fullmatch(r"(0[1-9]|1[0-2])", mm) else "01"
+            dd_c = dd if re.fullmatch(r"(0[1-9]|[12][0-9]|3[01])", dd) else "01"
+            return f"{yyyy}-{mm_c}-{dd_c}"
+
+    uid = str(item.get("id") or "").strip()
+    m = re.match(r"^(\d{4})(\d{2})(\d{2})-", uid)
+    if m:
+        yyyy, mm, dd = m.group(1), m.group(2), m.group(3)
+        mm_c = mm if re.fullmatch(r"(0[1-9]|1[0-2])", mm) else "01"
+        dd_c = dd if re.fullmatch(r"(0[1-9]|[12][0-9]|3[01])", dd) else "01"
+        return f"{yyyy}-{mm_c}-{dd_c}"
+
+    return ""
+
+
 def normalize_item(item):
     if not isinstance(item, dict):
         raise ValueError("Invalid sighting record")
@@ -181,18 +227,18 @@ def normalize_item(item):
         canonical = json.dumps(item, ensure_ascii=False, sort_keys=True)
         item["id"] = stable_id("item", canonical)
 
-    uid = str(item["id"])
-    date_value = str(item.get("date") or "").strip()
+    uid = str(item["id"]).strip()
+    item["id"] = uid
 
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_value):
-        date_value = ""
-
+    date_value = extract_effective_date(item)
     if date_value:
         item["date"] = date_value
+        if not item.get("date_precision") or item.get("date_precision") == "unknown":
+            item["date_precision"] = "inferred"
     else:
         item.pop("date", None)
+        item["date_precision"] = item.get("date_precision") or "unknown"
 
-    item["date_precision"] = item.get("date_precision") or "unknown"
     item["date_layer"] = classify_date_layer(date_value)
 
     if not item.get("date_display"):
@@ -202,7 +248,7 @@ def normalize_item(item):
             else "Date unknown"
         )
 
-    if not item.get("sort_key"):
+    if not item.get("sort_key") or str(item.get("sort_key")).startswith("0000-00-00|"):
         sort_date = date_value or "0000-00-00"
         item["sort_key"] = f"{sort_date}|{item['date_precision']}|{uid}"
 
@@ -229,7 +275,9 @@ def _parse_iso_date(date_str):
 
 
 def _is_generic_url(url):
-    if not url or url in GENERIC_URLS or url.lower().endswith(".pdf"):
+    norm = normalize_url(url)
+    generic_norms = {normalize_url(u) for u in GENERIC_URLS}
+    if not norm or norm in generic_norms or norm.lower().endswith(".pdf"):
         return True
     return False
 
@@ -249,8 +297,8 @@ def _is_same_event(a, b):
     if math.hypot(lat_a - lat_b, lon_a - lon_b) > 0.35:
         return False
 
-    wa = _tokenize_text(f"{a.get('summary', '')} {a.get('place', '')}")
-    wb = _tokenize_text(f"{b.get('summary', '')} {b.get('place', '')}")
+    wa = _tokenize_text(f"{a.get('summary', '')} {a.get('place', '')} {a.get('title', '')}")
+    wb = _tokenize_text(f"{b.get('summary', '')} {b.get('place', '')} {b.get('title', '')}")
     if not wa or not wb:
         return False
 
@@ -263,8 +311,18 @@ def _record_priority(item):
     uid = str(item.get("id", ""))
     is_custom = 1 if uid.startswith("uwm-custom-") else 0
     is_not_rss = 0 if uid.startswith("rss-") else 1
+    has_coords = 1 if (item.get("lat") is not None and item.get("lon") is not None) else 0
     summary_len = len(str(item.get("summary") or ""))
-    return (is_custom, is_not_rss, summary_len)
+    return (is_custom, is_not_rss, has_coords, summary_len)
+
+
+def _merge_missing_fields(target, donor):
+    for field in ("title", "summary", "place", "country", "lat", "lon", "shape", "source_url", "date"):
+        if (target.get(field) is None or str(target.get(field)).strip() == "") and (
+            donor.get(field) is not None and str(donor.get(field)).strip() != ""
+        ):
+            target[field] = donor[field]
+    return normalize_item(target)
 
 
 def dedupe_sightings(items, ignored_ids):
@@ -280,7 +338,8 @@ def dedupe_sightings(items, ignored_ids):
 
     for item in sorted_items:
         uid = str(item.get("id", ""))
-        url = str(item.get("source_url") or "").strip()
+        raw_url = str(item.get("source_url") or "").strip()
+        norm_url = normalize_url(raw_url)
 
         if uid in ignored_ids:
             removed_ignored += 1
@@ -290,18 +349,29 @@ def dedupe_sightings(items, ignored_ids):
             continue
 
         if not uid.startswith("uwm-custom-"):
-            if not _is_generic_url(url) and url in seen_urls:
+            if not _is_generic_url(raw_url) and norm_url in seen_urls:
                 removed_url += 1
+                for existing in kept:
+                    if normalize_url(existing.get("source_url")) == norm_url:
+                        _merge_missing_fields(existing, item)
+                        break
                 continue
 
-            if any(_is_same_event(item, existing) for existing in kept):
+            matched_existing = None
+            for existing in kept:
+                if _is_same_event(item, existing):
+                    matched_existing = existing
+                    break
+
+            if matched_existing is not None:
                 removed_similar += 1
+                _merge_missing_fields(matched_existing, item)
                 continue
 
-        kept.append(item)
+        kept.append(dict(item))
         seen_ids.add(uid)
-        if not _is_generic_url(url):
-            seen_urls.add(url)
+        if not _is_generic_url(raw_url):
+            seen_urls.add(norm_url)
 
     print(
         f"Dedupe summary: removed {removed_ignored} ignored, "
@@ -430,8 +500,9 @@ def pull_gdelt_news():
                 rejected += 1
                 continue
 
+            norm_url = normalize_url(source_url)
             articles.append({
-                "id": stable_id("gdelt-news", source_url),
+                "id": stable_id("gdelt-news", norm_url or source_url),
                 "title": title,
                 "source_url": source_url,
                 "source_name": article.get("domain"),
@@ -552,11 +623,19 @@ def main():
     uap_items = pull_uap_america()
     if uap_items is not None:
         for item in uap_items:
-            merged[str(item["id"])] = item
+            uid = str(item["id"])
+            if uid in merged:
+                merged[uid] = _merge_missing_fields(item, merged[uid])
+            else:
+                merged[uid] = item
 
     for item in custom_items:
         normalized = normalize_item(item)
-        merged[str(normalized["id"])] = normalized
+        uid = str(normalized["id"])
+        if uid in merged:
+            merged[uid] = _merge_missing_fields(normalized, merged[uid])
+        else:
+            merged[uid] = normalized
 
     cleaned_items = dedupe_sightings(list(merged.values()), ignored_ids)
 
@@ -587,14 +666,16 @@ def main():
     news_merged = {}
     for article in existing_news:
         if isinstance(article, dict) and article.get("id") and is_relevant_news(article):
-            news_merged[str(article["id"])] = article
+            key = normalize_url(article.get("source_url")) or str(article["id"])
+            news_merged[key] = article
 
     print(f"Existing relevant news: {len(news_merged)} articles.")
 
     new_articles = pull_gdelt_news()
     if new_articles is not None:
         for article in new_articles:
-            news_merged[str(article["id"])] = article
+            key = normalize_url(article.get("source_url")) or str(article["id"])
+            news_merged[key] = article
 
     all_news = sorted(
         news_merged.values(),
