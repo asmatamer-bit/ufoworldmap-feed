@@ -27,13 +27,13 @@ jobs:
 
       - name: Validate generated JSON files
         run: |
-          python -c "import json; [json.load(open(p, encoding='utf-8')) for p in ['sightings.json', 'recent_500.json', 'manifest.json', 'layers/era_pre_1990.json', 'layers/era_1990_2009.json', 'layers/era_2010_2024.json', 'layers/era_2025.json', 'layers/era_2026.json']]"
+          python -c "import json; [json.load(open(p, encoding='utf-8')) for p in ['sightings.json', 'layers/recent_500.json', 'layers/manifest.json', 'layers/era_pre_1990.json', 'layers/era_1990_2019.json', 'layers/era_2020_2025.json', 'layers/era_2026.json']]"
 
       - name: Commit and push updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sightings.json recent_500.json manifest.json layers/
+          git add sightings.json layers/
           if [ -f gdelt_news.json ]; then
             git add gdelt_news.json
           fi
