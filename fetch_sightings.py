@@ -361,14 +361,19 @@ def dedupe_sightings(items, ignored_ids):
             continue
 
         if not uid.startswith("uwm-custom-"):
+            duplicate = None
             if not _is_generic_url(raw_url) and norm_url in seen_urls:
-                removed_url += 1
                 for existing in kept:
-                    if normalize_url(existing.get("source_url")) == norm_url:
-                        _merge_missing_fields(existing, item)
+                    if (normalize_url(existing.get("source_url")) == norm_url
+                            and existing.get("date") == item.get("date")
+                            and existing.get("lat") == item.get("lat")
+                            and existing.get("lon") == item.get("lon")):
+                        duplicate = existing
                         break
+            if duplicate is not None:
+                removed_url += 1
+                _merge_missing_fields(duplicate, item)
                 continue
-
             matched_existing = None
             for existing in kept:
                 if _is_same_event(item, existing):
