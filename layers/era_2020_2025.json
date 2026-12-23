@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-23",
   "layer": "era_2020_2025",
-  "count": 34,
+  "count": 36,
   "items": [
     {
       "id": "rss-1004212095010757620",
@@ -195,6 +195,26 @@
       "date_precision": "day",
       "date_display": "Sep 25, 2025",
       "sort_key": "2025-09-25|day|rss-601222955343165735",
+      "date_layer": "era_2020_2025"
+    },
+    {
+      "id": "20250922-USA-01",
+      "date": "2025-09-22",
+      "date_precision": "day",
+      "date_display": "Sep 22, 2025",
+      "sort_key": "2025-09-22|day|20250922-USA-01",
+      "place": "Trenton, Ontario",
+      "region": "Canada",
+      "country": "Canada",
+      "lat": 44.1019,
+      "lon": -77.5754,
+      "category": "UAP",
+      "status": "corroborated",
+      "status_label": "Corroborated",
+      "summary": "Official RCAF records reported by CTV News describe another unidentified drone at CFB Trenton, Ontario, on 22 September 2025 that the base's counter-drone system did not register; the operator was not identified.",
+      "source_name": "CTV News",
+      "source_url": "https://www.ctvnews.ca/canada/article/the-threat-is-very-real-unidentified-drones-reported-over-canadian-military-bases-as-recently-as-2025/",
+      "desk": "USA",
       "date_layer": "era_2020_2025"
     },
     {
@@ -645,6 +665,26 @@
       "source_name": "UAP Files Podcast",
       "source_url": "https://podfollow.com/uap-files-podcast/episode/1979a89b27f39b47479f1de1d24cd1177f7f645c/view",
       "desk": "UKEU",
+      "date_layer": "era_2020_2025"
+    },
+    {
+      "id": "20210221-USA-BF01",
+      "date": "2021-02-21",
+      "date_precision": "day",
+      "date_display": "Feb 21, 2021",
+      "sort_key": "2021-02-21|day|20210221-USA-BF01",
+      "place": "Clayton, New Mexico",
+      "region": "USA",
+      "country": "USA",
+      "lat": 36.4508,
+      "lon": -103.1848,
+      "category": "UAP",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "An American Airlines pilot radioed that a long cylindrical object passed fast over the aircraft; the FBI was notified.",
+      "source_name": "Wikipedia list (US sightings) [backfill-2026-12-01]",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_reported_UFO_sightings_in_the_United_States#clayton_nm_2021_02_21",
+      "desk": "USA",
       "date_layer": "era_2020_2025"
     },
     {

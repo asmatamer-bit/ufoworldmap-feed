@@ -1,30 +1,30 @@
 {
   "updated": "2026-12-23",
-  "total_count": 459,
+  "total_count": 482,
   "layers": {
     "recent_500": {
       "file": "layers/recent_500.json",
-      "count": 459,
+      "count": 482,
       "default_on": true
     },
     "era_pre_1990": {
       "file": "layers/era_pre_1990.json",
-      "count": 63,
+      "count": 68,
       "default_on": false
     },
     "era_1990_2019": {
       "file": "layers/era_1990_2019.json",
-      "count": 19,
+      "count": 24,
       "default_on": false
     },
     "era_2020_2025": {
       "file": "layers/era_2020_2025.json",
-      "count": 34,
+      "count": 36,
       "default_on": false
     },
     "era_2026": {
       "file": "layers/era_2026.json",
-      "count": 343,
+      "count": 354,
       "default_on": false
     }
   }
