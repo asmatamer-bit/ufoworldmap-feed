@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-23",
   "layer": "era_2020_2025",
-  "count": 33,
+  "count": 34,
   "items": [
     {
       "id": "rss-1004212095010757620",
@@ -235,6 +235,26 @@
       "source_name": "GEIPAN/CNES (case 2025-09-51697)",
       "source_url": "https://www.cnes-geipan.fr/fr/cas/2025-09-51697",
       "desk": "UKEU",
+      "date_layer": "era_2020_2025"
+    },
+    {
+      "id": "20250913-USA-01",
+      "date": "2025-09-13",
+      "date_precision": "day",
+      "date_display": "Sep 13, 2025",
+      "sort_key": "2025-09-13|day|20250913-USA-01",
+      "place": "Albuquerque (near Sandia Mountains), New Mexico",
+      "region": "USA",
+      "country": "USA",
+      "lat": 35.0844,
+      "lon": -106.6504,
+      "category": "UAP",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "Redacted U.S. Army INSCOM intelligence files released Dec 21, 2026 under FOIA and reported Dec 22 describe a military helicopter passing about 15 feet from a stationary, ~3-foot black cylinder at ~1,420 feet AGL near the Sandia Mountains with no discernible propulsion, no thermal hot spots (colder than ambient air), and no reaction to rotor wash; classified by the Army as UAP.",
+      "source_name": "Liberation Times (U.S. Army INSCOM FOIA)",
+      "source_url": "https://www.liberationtimes.com/home/exclusive-us-military-helicopter-nearly-collided-with-stationary-black-cylinder-uap-army-files-reveal",
+      "desk": "USA",
       "date_layer": "era_2020_2025"
     },
     {
