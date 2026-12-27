@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-26",
-  "total_count": 503,
+  "updated": "2026-12-27",
+  "total_count": 510,
   "layers": {
     "recent_500": {
       "file": "layers/recent_500.json",
@@ -24,7 +24,7 @@
     },
     "era_2026": {
       "file": "layers/era_2026.json",
-      "count": 375,
+      "count": 382,
       "default_on": false
     }
   }
