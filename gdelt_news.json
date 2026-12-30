@@ -1,7 +1,79 @@
 {
-  "updated": "2026-12-29",
-  "count": 29,
+  "updated": "2026-12-30",
+  "count": 35,
   "articles": [
+    {
+      "id": "gdelt-news-9c9c278ccce883ab7b56a11b",
+      "title": "UFO Sightings Daily : Korea UFO",
+      "source_url": "https://www.ufosightingsdaily.com/search/label/Korea%20UFO",
+      "source_name": "ufosightingsdaily.com",
+      "gdelt_seen_at": "20261229T233000Z",
+      "source_country": "United States",
+      "language": "English",
+      "collected_at": "2026-12-30T03:57:44.014810+00:00",
+      "record_type": "news",
+      "map_location_verified": false
+    },
+    {
+      "id": "gdelt-news-a17676891b03f34c15721911",
+      "title": "UFO Sightings Daily : Seoul",
+      "source_url": "https://www.ufosightingsdaily.com/search/label/Seoul",
+      "source_name": "ufosightingsdaily.com",
+      "gdelt_seen_at": "20261229T233000Z",
+      "source_country": "United States",
+      "language": "English",
+      "collected_at": "2026-12-30T03:57:44.014810+00:00",
+      "record_type": "news",
+      "map_location_verified": false
+    },
+    {
+      "id": "gdelt-news-7708cdfd6eab4c07efecd954",
+      "title": "UFO Sightings Daily",
+      "source_url": "https://www.ufosightingsdaily.com/search?updated-max=2026-12-26T18:54:00-07:00&max-results=10",
+      "source_name": "ufosightingsdaily.com",
+      "gdelt_seen_at": "20261229T233000Z",
+      "source_country": "United States",
+      "language": "English",
+      "collected_at": "2026-12-30T03:57:44.014810+00:00",
+      "record_type": "news",
+      "map_location_verified": false
+    },
+    {
+      "id": "gdelt-news-7f1cf39c7406290f111feafe",
+      "title": "UFO Sightings Daily : South Korea",
+      "source_url": "https://www.ufosightingsdaily.com/search/label/South%20Korea",
+      "source_name": "ufosightingsdaily.com",
+      "gdelt_seen_at": "20261229T233000Z",
+      "source_country": "United States",
+      "language": "English",
+      "collected_at": "2026-12-30T03:57:44.014810+00:00",
+      "record_type": "news",
+      "map_location_verified": false
+    },
+    {
+      "id": "gdelt-news-5fd829bd7561f15267fdb9f1",
+      "title": "UFO Sightings Daily : Five Silent White Orb UFOs Circle Inside The Clouds Over Seoul , South Korea , Dec 2 , 2026 , UAP Sighting News . VIDEO !!!",
+      "source_url": "https://www.ufosightingsdaily.com/2026/12/five-silent-white-orb-ufos-circle.html",
+      "source_name": "ufosightingsdaily.com",
+      "gdelt_seen_at": "20261229T233000Z",
+      "source_country": "United States",
+      "language": "English",
+      "collected_at": "2026-12-30T03:57:44.014810+00:00",
+      "record_type": "news",
+      "map_location_verified": false
+    },
+    {
+      "id": "gdelt-news-562091d70e744c934c031474",
+      "title": "South Gorley UFO lights sighting on New Year Eve 2006",
+      "source_url": "https://www.dailyecho.co.uk/news/26842714.south-gorley-ufo-lights-sighting-new-years-eve-2006/",
+      "source_name": "dailyecho.co.uk",
+      "gdelt_seen_at": "20261229T063000Z",
+      "source_country": "United Kingdom",
+      "language": "English",
+      "collected_at": "2026-12-30T03:57:44.014810+00:00",
+      "record_type": "news",
+      "map_location_verified": false
+    },
     {
       "id": "gdelt-news-5055ee345e40c5e2a307c569",
       "title": "UFO Sightings Daily : Astronaut UFO",
