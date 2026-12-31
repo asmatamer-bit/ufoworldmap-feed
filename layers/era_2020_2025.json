@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "layer": "era_2020_2025",
-  "count": 36,
+  "count": 37,
   "items": [
     {
       "id": "rss-1004212095010757620",
@@ -545,6 +545,26 @@
       "date_precision": "day",
       "date_display": "Apr 3, 2024",
       "sort_key": "2024-04-03|day|rss-4285210027234726980",
+      "date_layer": "era_2020_2025"
+    },
+    {
+      "id": "20231225-UKEU-01",
+      "date": "2023-12-25",
+      "date_precision": "day",
+      "date_display": "Dec 25, 2023",
+      "sort_key": "2023-12-25|day|20231225-UKEU-01",
+      "place": "Cosenza, Calabria",
+      "region": "Italy",
+      "country": "Italy",
+      "lat": 39.2983,
+      "lon": 16.2537,
+      "category": "UFO",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "A witness in Cosenza filmed an intermittent light that vanished for about 40 seconds and reappeared near a crane arm before speeding away, per a Christmas-sightings dossier from the Centro Ufologico Mediterraneo.",
+      "source_name": "InfoCilento (CUFOM dossier)",
+      "source_url": "https://www.infocilento.it/avvistamenti-ufo-natale-dossier-cufom-castellabate/",
+      "desk": "UKEU",
       "date_layer": "era_2020_2025"
     },
     {
