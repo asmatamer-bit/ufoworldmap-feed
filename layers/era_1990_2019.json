@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "layer": "era_1990_2019",
-  "count": 24,
+  "count": 25,
   "items": [
     {
       "id": "20190715-USA-BF01",
@@ -401,6 +401,26 @@
       "source_name": "Wikipedia [backfill-2026-12-01]",
       "source_url": "https://en.wikipedia.org/wiki/1994_Michigan_UFO_event",
       "desk": "USA",
+      "date_layer": "era_1990_2019"
+    },
+    {
+      "id": "19940128-UKEU-01",
+      "date": "1994-01-28",
+      "date_precision": "day",
+      "date_display": "Jan 28, 1994",
+      "sort_key": "1994-01-28|day|19940128-UKEU-01",
+      "place": "Coulommiers, Seine-et-Marne",
+      "region": "France",
+      "country": "France",
+      "lat": 48.8136,
+      "lon": 3.0836,
+      "category": "UAP",
+      "status": "reported",
+      "status_label": "Reported / Unverified",
+      "summary": "The crew of an Air France A320 cruising over Coulommiers reported a very large object that, per a December 2026 La Dépêche retrospective, was also picked up on military radar before vanishing within about a minute.",
+      "source_name": "La Dépêche (GEIPAN history series, part 2)",
+      "source_url": "https://www.ladepeche.fr/2026/12/30/recit-le-mystere-du-vol-3532-dair-france-un-objet-de-300-m-de-diametre-observe-par-des-pilotes-enquete-sur-lunique-cas-dovni-officiellement-recense-en-13692143.php",
+      "desk": "UKEU",
       "date_layer": "era_1990_2019"
     },
     {
